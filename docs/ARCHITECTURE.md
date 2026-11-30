@@ -1,6 +1,6 @@
 # VERIDOC Architecture
 
-This document describes the integrated project structure represented by the original team source archive. The personal repository is being populated incrementally; a component is considered migrated only when its files exist here and have been reviewed.
+VERIDOC is organized as one cohesive application. Internal modules are grouped by function, not by the original team-member assignments. Team attribution remains in the root README.
 
 ## System flow
 
@@ -8,42 +8,44 @@ This document describes the integrated project structure represented by the orig
 flowchart TD
     A[PDF / image input] --> B[Ingestion and validation]
     B --> C[Text extraction and OCR]
-    C --> D[Field extraction]
-    D --> E[Content consistency checks]
-    B --> F[Formatting analysis]
-    B --> G[Metadata analysis]
-    B --> H[Visual analysis]
-    B --> I[File fingerprinting]
-    E --> J[Evidence aggregation]
-    F --> J
-    G --> J
-    H --> J
-    I --> J
-    J --> K[AI-assisted interpretation]
-    K --> L[Risk and hypothesis engine]
-    L --> M[Forensic case object]
-    M --> N[Dashboard]
-    M --> O[Report exports]
-    M --> P[SQLite case history]
+    C --> D[Field extraction and consistency]
+    B --> E[Formatting analysis]
+    B --> F[Metadata analysis]
+    B --> G[Visual analysis]
+    B --> H[File fingerprinting]
+    D --> I[Evidence aggregation]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J[AI-assisted reasoning]
+    J --> K[Risk and hypothesis engine]
+    K --> L[Forensic case]
+    L --> M[Dashboard]
+    L --> N[PDF / Markdown / JSON reports]
+    L --> O[SQLite case history]
 ```
 
-## Component responsibilities
+## Package responsibilities
 
-| Component | Responsibility |
+| Package / module | Responsibility |
 | --- | --- |
-| `member1/` | Validate input files, extract text with PDF parsing/OCR, identify selected fields, and check for conflicting values |
-| `member2/` | Inspect formatting, metadata, visual elements, and cryptographic fingerprints |
-| `member3/` | Normalize evidence and provide the AI-assisted reasoning pipeline |
-| `analysis/` | Integrated analysis routines for content, formatting, metadata, and visual signals |
-| `pipeline/` | Coordinate analysis, aggregate evidence, evaluate risk/hypotheses, and generate reports |
-| `ai/` | Optional external model integration and local fallback reasoning |
-| `frontend/` | Streamlit dashboard and reusable interface components |
-| `storage/` | Local SQLite persistence for analyzed cases |
-| `utils/` | File utilities and hashing helpers |
+| `veridoc/ingestion.py` | Validate incoming file paths and supported types |
+| `veridoc/extraction.py` | Extract selectable PDF text and run OCR when required |
+| `veridoc/fields.py` | Identify candidate document fields |
+| `veridoc/consistency.py` | Report conflicting values and missing expected fields |
+| `veridoc/pipeline.py` | Orchestrate the initial document-intelligence workflow |
+| `veridoc/analysis/` | Formatting, metadata, content, and visual inspection |
+| `veridoc/evidence/` | Normalize and aggregate evidence from analysis modules |
+| `veridoc/ai/` | Optional model-assisted interpretation with a local fallback |
+| `veridoc/reports/` | PDF, Markdown, and JSON report generation |
+| `veridoc/storage/` | SQLite case history and persistence |
+| `veridoc/ui/` | Streamlit dashboard and reusable interface components |
+| `veridoc/utils/` | File handling, hashing, and shared helpers |
 
 ## Evidence model
 
-The platform is designed to distinguish an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. The system should not treat one signal as conclusive proof of tampering.
+The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering.
 
 ## Data and privacy boundaries
 
@@ -55,4 +57,4 @@ The platform is designed to distinguish an observation from an interpretation. A
 
 ## Migration approach
 
-The source is being transferred in reviewable stages. The initial stage covers project metadata and the Document Intelligence modules. Integrated analysis, UI, reporting, persistence, and AI components will be added only after their imports, configuration, and test coverage are checked.
+The application is being transferred from a collaborative codebase in reviewable stages. Code is consolidated under the `veridoc/` package; original contributor names are kept in attribution documentation rather than represented in package names. Each migrated component should be checked for imports, configuration, and tests before it is described as complete.
