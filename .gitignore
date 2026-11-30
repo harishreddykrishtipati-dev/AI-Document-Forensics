@@ -1,0 +1,42 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local databases and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+
+# Generated reports and uploaded documents
+reports/*
+!reports/.gitkeep
+uploads/*
+!uploads/.gitkeep
+test_documents/*
+!test_documents/.gitkeep
+
+# Archives and nested repositories
+*.zip
+.git/
