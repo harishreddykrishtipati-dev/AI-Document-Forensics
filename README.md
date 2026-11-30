@@ -5,15 +5,13 @@
   Inspect content, typography, metadata, visual signals, and file fingerprints in one forensic workflow.
 </p>
 
-VERIDOC is an AI-assisted document-forensics platform designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. It combines text extraction and OCR with formatting, metadata, visual, and cryptographic checks, then organizes the observations into an explainable case summary.
+VERIDOC is an AI-assisted document-forensics platform designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. It combines text extraction and OCR with formatting, metadata, visual, and cryptographic checks, then organizes observations into an explainable case summary.
 
 > **Forensic limitation:** VERIDOC is a screening and triage aid. An anomaly is not proof of tampering, and the absence of an anomaly is not proof of authenticity. Findings should be reviewed by a qualified person in context.
 
----
-
 ## At a glance
 
-| Area | What VERIDOC examines |
+| Analysis area | What is examined |
 | --- | --- |
 | Content | Selectable PDF text, OCR output, extracted fields, and conflicting values |
 | Formatting | Fonts, font sizes, layout characteristics, and unusual text spans |
@@ -56,29 +54,29 @@ flowchart TD
 
 ## Main capabilities
 
-### 1. Document ingestion and text intelligence
-- Accepts PDF, PNG, JPG, and JPEG inputs.
-- Extracts selectable text from PDFs with PyMuPDF.
-- Uses Tesseract OCR as a fallback for scanned or image-based pages.
-- Extracts candidate fields such as names, certificate identifiers, issuers, courses, and dates.
-- Checks for conflicting repeated values and missing expected fields.
+### Document ingestion and text intelligence
+- Accept PDF, PNG, JPG, and JPEG inputs.
+- Extract selectable PDF text with PyMuPDF.
+- Use Tesseract OCR as a fallback for scanned or image-based pages.
+- Identify candidate fields such as names, certificate identifiers, issuers, courses, and dates.
+- Check for conflicting repeated values and missing expected fields.
 
-### 2. Formatting, metadata, and visual inspection
-- Examines font and text-span characteristics for unusual formatting patterns.
-- Reads available PDF metadata and timestamp information.
-- Inspects embedded images and visual characteristics.
-- Uses visual indicators such as ELA to help identify regions that may need manual review.
+### Formatting, metadata, and visual inspection
+- Examine font and text-span characteristics for unusual formatting patterns.
+- Read available PDF metadata and timestamp information.
+- Inspect embedded images and visual characteristics.
+- Use visual indicators such as ELA to help identify regions that may need manual review.
 
-### 3. Evidence and risk reasoning
-- Normalizes findings into evidence items with categories and severity.
-- Combines observations from content, formatting, metadata, and visual analysis.
-- Produces possible tampering hypotheses and recommended manual checks.
-- Can use a Google Generative Language API key for AI-assisted reasoning; the local assessment path remains available when an API key is not configured.
+### Evidence and risk reasoning
+- Normalize findings into evidence items with categories and severity.
+- Combine observations from content, formatting, metadata, and visual analysis.
+- Produce possible tampering hypotheses and recommended manual checks.
+- Use Gemma-based AI reasoning when configured; local assessment remains available without an API key.
 
-### 4. Investigation dashboard and records
-- Presents document information, findings, categories, and suspicious regions.
-- Keeps a local SQLite history of analyzed cases.
-- Generates PDF, Markdown, and JSON report outputs through the reporting module.
+### Investigation dashboard and records
+- Present document information, findings, categories, and suspicious regions.
+- Keep a local SQLite history of analyzed cases.
+- Generate PDF, Markdown, and JSON report outputs.
 
 ## Technology stack
 
@@ -93,34 +91,41 @@ flowchart TD
 | Persistence | SQLite |
 | Configuration / utilities | python-dotenv, Requests, standard-library modules |
 
-The exact versions and package constraints are listed in [requirements.txt](requirements.txt).
+Exact package constraints are maintained in [requirements.txt](requirements.txt).
 
 ## Project structure
 
-The integrated application is organized around the following responsibilities:
+The code is being organized as one cohesive application rather than separate team-member folders:
 
 ```text
 .
 ├── app.py
-├── member1/          # Ingestion, extraction, field parsing, consistency
-├── member2/          # Formatting, metadata, visual inspection, fingerprinting
-├── member3/          # Evidence normalization and AI-assisted reasoning
-├── analysis/         # Integrated content, formatting, metadata, visual analyzers
-├── ai/               # AI reasoning adapter
-├── pipeline/         # Analysis orchestration, evidence, risk, and report generation
-├── frontend/         # Streamlit dashboard and reusable UI components
-├── storage/          # SQLite persistence
-├── utils/            # File handling and hashing helpers
-├── test_documents/   # Project test fixtures (review before publishing)
-├── reports/          # Generated reports (keep generated/private files out of Git)
-└── requirements.txt
+├── veridoc/
+│   ├── __init__.py
+│   ├── ingestion.py
+│   ├── extraction.py
+│   ├── fields.py
+│   ├── consistency.py
+│   ├── pipeline.py
+│   ├── analysis/
+│   ├── ai/
+│   ├── evidence/
+│   ├── reports/
+│   ├── storage/
+│   ├── ui/
+│   └── utils/
+├── tests/
+├── docs/
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
-> The personal repository is being populated in stages from the collaborative project. This tree describes the integrated project layout; folders and modules may appear as the migration progresses.
+The package is being migrated and consolidated in stages. A module is considered available only after its source is added and reviewed; the planned subpackages above will fill in as the migration progresses.
 
 ## Getting started
 
-The integrated application uses Python 3.9+ and requires Tesseract OCR to be installed separately.
+The integrated source uses Python 3.9+ and Tesseract OCR installed separately.
 
 ### 1. Clone the repository
 
@@ -152,13 +157,13 @@ pip install -r requirements.txt
 
 ### 4. Install Tesseract OCR
 
-Install Tesseract for your operating system and ensure its executable is available on your system PATH. On macOS with Homebrew:
+Install Tesseract for your operating system and ensure its executable is available on PATH. On macOS with Homebrew:
 
 ```bash
 brew install tesseract
 ```
 
-On Windows, install the Tesseract OCR application and add its installation directory to PATH. Verify the installation with:
+On Windows, install the Tesseract OCR application and add its installation directory to PATH. Verify it with:
 
 ```bash
 tesseract --version
@@ -166,9 +171,11 @@ tesseract --version
 
 ### 5. Configure optional AI reasoning
 
-Set one of the environment variables recognized by the AI module: `GEMINI_API_KEY` or `GEMMA_API_KEY`. Keep real keys in your local environment; **never commit them**.
+The source supports an AI-assisted reasoning integration using a Google AI API key. Keep the key in your local environment (for example, `GEMINI_API_KEY`) and **never commit it**. The local assessment path should remain usable when an API key is not configured.
 
 ### 6. Run VERIDOC
+
+When the integrated application entry point and supporting modules are present, run:
 
 ```bash
 streamlit run app.py
@@ -176,30 +183,28 @@ streamlit run app.py
 
 Open the local URL printed by Streamlit (normally `http://localhost:8501`).
 
-> Setup instructions will be checked against the migrated files and refreshed if the integrated entry point or dependency set changes.
+> The current personal repository is a staged migration. Do not assume the full dashboard is runnable until all application modules have been transferred and verified.
 
 ## Team and contributions
 
-VERIDOC was developed as a collaborative project by **Team Inception**. The personal repository preserves the original team attribution.
+VERIDOC originated as a collaborative project by **Team Inception**. This portfolio repository keeps the original contributions visible while consolidating the code into one application.
 
-| Team member | Area of contribution |
+| Original contributor | Area of contribution |
 | --- | --- |
-| **Harish** | Document intelligence: ingestion, text extraction, OCR, field extraction, and content consistency |
+| **Harish** | Document intelligence: ingestion, text extraction, OCR, field parsing, and content consistency |
 | **Abhijith** | Forensic analysis: formatting, metadata, visual analysis, and SHA-256 fingerprinting |
 | **Rajaneesh** | AI and risk engine: evidence interpretation, Gemma-oriented reasoning, tampering hypotheses, and risk assessment |
 | **Vamsi Krishna** | Frontend and system integration: dashboard, module integration, evidence visualization, reports, testing, and demo |
 
-### My focus
+**My assigned focus:** document ingestion, OCR, text extraction, field parsing, and content consistency analysis.
 
-My assigned contribution was the **Document Intelligence** layer: document ingestion, OCR, text extraction, field parsing, and content consistency analysis.
+## Original collaborative project and attribution
 
-## Original collaborative project
-
-This portfolio copy is based on the team's original project repository:
+This work originated in the team's repository:
 
 [**Vamsi0413F/AI-Document-Forensics**](https://github.com/Vamsi0413F/AI-Document-Forensics)
 
-Please retain the original contributors' attribution and the applicable license notices when transferring or modifying project files. The original repository includes an MIT license; its copyright and permission notice must be preserved with the copied work.
+The personal portfolio copy preserves the original team attribution. The original repository includes an MIT license; its copyright and permission notice must accompany copied source files. Third-party dependencies and assets retain their own licensing terms.
 
 ## Responsible use and privacy
 
@@ -210,16 +215,18 @@ Please retain the original contributors' attribution and the applicable license 
 - Keep API credentials, uploaded personal documents, local databases, and generated reports out of public commits unless they are intentionally sanitized and approved for publication.
 - Do not upload confidential or personally identifiable documents to third-party services without authorization.
 
-## Migration status
+## Migration checklist
 
 - [x] Create the personal portfolio repository.
-- [x] Record the original team roles and source repository.
-- [ ] Transfer the project modules in reviewable stages.
-- [ ] Carry over the original license and third-party notices.
+- [x] Record original team roles and source repository.
+- [x] Establish one unified `veridoc/` package for the initial Document Intelligence layer.
+- [ ] Consolidate formatting, metadata, and visual analysis modules.
+- [ ] Consolidate evidence aggregation, AI reasoning, and risk assessment.
+- [ ] Consolidate dashboard, report generation, and persistence.
+- [ ] Preserve original license and third-party notices.
 - [ ] Exclude nested Git metadata, local databases, generated reports, and private samples.
-- [ ] Verify dependencies and the Streamlit entry point.
-- [ ] Run the available tests and document verified behavior.
+- [ ] Run the complete test suite and verify the Streamlit entry point.
 
 ---
 
-*Built as a collaborative document-forensics project. Maintained here as a staged portfolio migration with team credit preserved.*
+*Built collaboratively as a document-forensics project; maintained here as a unified portfolio application with original team credit preserved.*
