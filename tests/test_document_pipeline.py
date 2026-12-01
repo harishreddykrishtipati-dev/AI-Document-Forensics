@@ -13,48 +13,31 @@ def test_pipeline_returns_ingestion_error_for_unsupported_file(tmp_path):
 def test_pipeline_stops_cleanly_when_extraction_fails(tmp_path, monkeypatch):
     file_path = tmp_path / "document.pdf"
     file_path.write_bytes(b"%PDF-placeholder")
-    monkeypatch.setattr(
-        pipeline,
-        "extract_text",
-        lambda _: {
-            "success": False,
-            "method": "pdf_text_or_ocr",
-            "page_count": 0,
-            "text": "",
-            "pages": [],
-            "error": "simulated extraction failure",
-        },
-    )
+    monkeypatch.setattr(pipeline, "extract_text", lambda _: {
+        "success": False, "method": "pdf_text_or_ocr", "page_count": 0,
+        "text": "", "pages": [], "error": "simulated extraction failure",
+    })
     result = pipeline.process_document(str(file_path))
     assert result["success"] is False
     assert result["stage"] == "extraction"
     assert result["error"] == "simulated extraction failure"
 
 
-def test_pipeline_returns_structured_document_intelligence_result(tmp_path, monkeypatch):
+def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_path, monkeypatch):
     file_path = tmp_path / "certificate.pdf"
     file_path.write_bytes(b"%PDF-placeholder")
-    monkeypatch.setattr(
-        pipeline,
-        "extract_text",
-        lambda _: {
-            "success": True,
-            "method": "pdf_text",
-            "page_count": 1,
-            "text": (
-                "Name: Harish Reddy\n"
-                "Certificate ID: CERT-101\n"
-                "Issuer: Example University\n"
-                "Course: BTech CSE\n"
-                "Date: 2026-08-25"
-            ),
-            "pages": [{"page": 1, "text": "sample text", "method": "pdf_text"}],
-            "error": None,
-        },
-    )
+    monkeypatch.setattr(pipeline, "extract_text", lambda _: {
+        "success": True, "method": "pdf_text", "page_count": 1,
+        "text": "Name: Harish Reddy\nCertificate ID: CERT-101\nIssuer: Example University\nCourse: BTech CSE\nDate: 2026-08-25",
+        "pages": [{"page": 1, "text": "sample text", "method": "pdf_text"}],
+        "error": None,
+    })
     result = pipeline.process_document(str(file_path))
     assert result["success"] is True
     assert result["stage"] == "complete"
     assert result["document"]["filename"] == "certificate.pdf"
     assert result["fields"]["primary"]["name"] == "Harish Reddy"
     assert result["consistency"]["consistent"] is True
+    assert result["forensics"]["fingerprint"]["status"] == "complete"
+    assert result["forensics"]["fingerprint"]["value"]
+    assert result["forensics"]["metadata"]["status"] == "error"
