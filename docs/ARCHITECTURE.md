@@ -2,7 +2,7 @@
 
 VERIDOC is organized as one cohesive application. Internal modules are grouped by function, not by the original team-member assignments. Team attribution remains in the root README.
 
-## System flow
+## Current system flow
 
 ```mermaid
 flowchart TD
@@ -11,41 +11,38 @@ flowchart TD
     C --> D[Field extraction and consistency]
     B --> E[Formatting analysis]
     B --> F[Metadata analysis]
-    B --> G[Visual analysis]
-    B --> H[File fingerprinting]
-    D --> I[Evidence aggregation]
+    B --> G[Visual inspection]
+    B --> H[SHA-256 fingerprint]
+    D --> I[Structured pipeline result]
     E --> I
     F --> I
     G --> I
     H --> I
-    I --> J[AI-assisted reasoning]
-    J --> K[Risk and hypothesis engine]
-    K --> L[Forensic case]
-    L --> M[Dashboard]
-    L --> N[PDF / Markdown / JSON reports]
-    L --> O[SQLite case history]
 ```
 
 ## Package responsibilities
 
-| Package / module | Responsibility |
-| --- | --- |
-| `veridoc/ingestion.py` | Validate incoming file paths and supported types |
-| `veridoc/extraction.py` | Extract selectable PDF text and run OCR when required |
-| `veridoc/fields.py` | Identify candidate document fields |
-| `veridoc/consistency.py` | Report conflicting values and missing expected fields |
-| `veridoc/pipeline.py` | Orchestrate the initial document-intelligence workflow |
-| `veridoc/analysis/` | Formatting, metadata, content, and visual inspection |
-| `veridoc/evidence/` | Normalize and aggregate evidence from analysis modules |
-| `veridoc/ai/` | Optional model-assisted interpretation with a local fallback |
-| `veridoc/reports/` | PDF, Markdown, and JSON report generation |
-| `veridoc/storage/` | SQLite case history and persistence |
-| `veridoc/ui/` | Streamlit dashboard and reusable interface components |
-| `veridoc/utils/` | File handling, hashing, and shared helpers |
+| Package / module | Responsibility | Status |
+| --- | --- | --- |
+| `veridoc/ingestion.py` | Validate incoming file paths and supported types | Implemented |
+| `veridoc/extraction.py` | Extract selectable PDF text and run OCR when required | Implemented |
+| `veridoc/fields.py` | Identify candidate document fields | Implemented |
+| `veridoc/consistency.py` | Report conflicting values and missing expected fields | Implemented |
+| `veridoc/pipeline.py` | Orchestrate content intelligence and independent forensic observations | Implemented |
+| `veridoc/analysis/fingerprint.py` | Stream SHA-256 digest calculation | Implemented |
+| `veridoc/analysis/metadata.py` | Read PDF metadata and selected image EXIF properties | Implemented |
+| `veridoc/analysis/formatting.py` | Summarize PDF text-span typography and cautious review cues | Implemented |
+| `veridoc/analysis/visual.py` | Inspect embedded PDF image placements and source-image properties | Implemented; ELA not yet implemented |
+| `veridoc/analysis/forensics.py` | Run independent analysis stages and preserve stage-specific errors | Implemented |
+| `veridoc/evidence/` | Normalize and aggregate evidence from analysis modules | Planned |
+| `veridoc/ai/` | Optional model-assisted interpretation with a local fallback | Planned |
+| `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
+| `veridoc/storage/` | SQLite case history and persistence | Planned |
+| `veridoc/ui/` | Streamlit dashboard and reusable interface components | Planned |
 
 ## Evidence model
 
-The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering.
+The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering. Current formatting cues are intentionally conservative and require human review.
 
 ## Data and privacy boundaries
 
@@ -53,6 +50,7 @@ The platform distinguishes an observation from an interpretation. An unusual fon
 - Local SQLite files and generated reports are runtime artifacts, not source code.
 - API keys belong in environment variables and must never be committed.
 - Test fixtures must be synthetic, sanitized, or explicitly approved for publication.
+- Image EXIF GPS values are not collected by the current metadata module.
 - Nested Git directories and archive files are not part of the source tree.
 
 ## Migration approach

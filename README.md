@@ -5,54 +5,48 @@
   Inspect content, typography, metadata, visual signals, and file fingerprints in one forensic workflow.
 </p>
 
-VERIDOC is an AI-assisted document-forensics platform designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. It combines text extraction and OCR with formatting, metadata, visual, and cryptographic checks, then organizes observations into an explainable case summary.
+VERIDOC is an AI-assisted document-forensics project designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. The personal portfolio repository is being migrated in stages into one cohesive application under `veridoc/`.
 
-> **Forensic limitation:** VERIDOC is a screening and triage aid. An anomaly is not proof of tampering, and the absence of an anomaly is not proof of authenticity. Findings should be reviewed by a qualified person in context.
+> **Forensic limitation:** VERIDOC is a screening and triage aid. An anomaly is not proof of tampering, and the absence of an anomaly is not proof of authenticity. Findings should be reviewed in context.
 
-## At a glance
+## Current migrated capabilities
 
-| Analysis area | What is examined |
+| Area | Available in the personal repository |
 | --- | --- |
-| Content | Selectable PDF text, OCR output, extracted fields, and conflicting values |
-| Formatting | Fonts, font sizes, layout characteristics, and unusual text spans |
-| Metadata | PDF properties, timestamps, creator/producer information, and metadata gaps |
-| Visual | Embedded images and image-level signals, including Error Level Analysis (ELA) |
-| Integrity | SHA-256 and MD5 file fingerprints |
-| Reasoning | Evidence aggregation, possible tampering hypotheses, risk indicators, and review guidance |
-| Review | Streamlit dashboard, case history, and exportable reports |
+| Content | PDF text extraction, OCR fallback, candidate field extraction, and consistency checks |
+| Formatting | PDF text-span font and font-size summaries, with cautious uncommon-style review cues |
+| Metadata | Available PDF properties and selected image EXIF fields (GPS fields are not collected) |
+| Visual | Embedded PDF image placements and basic properties of source raster images |
+| Integrity | Streaming SHA-256 fingerprint of the exact input file bytes |
+| Orchestration | One pipeline that returns content results and independent forensic stage statuses |
+
+The current visual module does **not** implement Error Level Analysis (ELA), and the migrated implementation does not calculate MD5 fingerprints. Evidence aggregation, model-assisted reasoning, the risk engine, dashboard, case history, and report generation remain part of the broader migration plan rather than claims of a completed personal-repository feature set.
 
 ## Why this project exists
 
 A digital document can be edited without making the change immediately obvious. Manual review often means comparing names, dates, identifiers, typefaces, page layout, images, and file metadata one by one. That work can be slow and inconsistent, especially when many documents need an initial review.
 
-VERIDOC brings several complementary checks into one workflow. Instead of returning a simplistic “real” or “fake” label, it records observations, links them to supporting evidence, and gives reviewers a structured starting point for further investigation.
+VERIDOC brings several complementary checks into one workflow. Instead of returning a simplistic “real” or “fake” label, it records observations and gives reviewers a structured starting point for further investigation.
 
-## How the workflow fits together
+## Current analysis workflow
 
 ```mermaid
 flowchart TD
-    A[PDF or image upload] --> B[Document ingestion]
+    A[PDF or image input] --> B[Document ingestion]
     B --> C[Text extraction and OCR]
-    B --> D[Formatting analysis]
-    B --> E[Metadata inspection]
-    B --> F[Visual analysis]
-    B --> G[SHA-256 fingerprint]
-    C --> H[Evidence aggregation]
-    D --> H
-    E --> H
-    F --> H
-    G --> H
-    H --> I[AI-assisted reasoning]
-    I --> J[Hypotheses and recommendations]
-    H --> K[Risk assessment]
-    J --> K
-    K --> L[Forensic case summary]
-    L --> M[Streamlit dashboard]
-    M --> N[Case history]
-    M --> O[PDF / Markdown / JSON report]
+    C --> D[Field extraction and consistency]
+    B --> E[Formatting analysis]
+    B --> F[Metadata inspection]
+    B --> G[Visual inspection]
+    B --> H[SHA-256 fingerprint]
+    D --> I[Structured analysis result]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
 ```
 
-## Main capabilities
+## Module details
 
 ### Document ingestion and text intelligence
 - Accept PDF, PNG, JPG, and JPEG inputs.
@@ -61,45 +55,36 @@ flowchart TD
 - Identify candidate fields such as names, certificate identifiers, issuers, courses, and dates.
 - Check for conflicting repeated values and missing expected fields.
 
-### Formatting, metadata, and visual inspection
-- Examine font and text-span characteristics for unusual formatting patterns.
-- Read available PDF metadata and timestamp information.
-- Inspect embedded images and visual characteristics.
-- Use visual indicators such as ELA to help identify regions that may need manual review.
+### Formatting, metadata, visual, and integrity inspection
+- Summarize PDF text-span font and size patterns; uncommon styles are surfaced as review cues, not verdicts.
+- Read available PDF metadata and selected image EXIF properties.
+- Inspect embedded PDF image placements and basic source-image properties.
+- Calculate a streaming SHA-256 fingerprint for the exact file bytes.
+- Keep each forensic stage independent so one failed check does not discard the other observations.
 
-### Evidence and risk reasoning
-- Normalize findings into evidence items with categories and severity.
-- Combine observations from content, formatting, metadata, and visual analysis.
-- Produce possible tampering hypotheses and recommended manual checks.
-- Use Gemma-based AI reasoning when configured; local assessment remains available without an API key.
-
-### Investigation dashboard and records
-- Present document information, findings, categories, and suspicious regions.
-- Keep a local SQLite history of analyzed cases.
-- Generate PDF, Markdown, and JSON report outputs.
+### Planned migration areas
+The collaborative source project also includes AI-assisted reasoning, evidence aggregation, risk assessment, a Streamlit dashboard, local case history, and report generation. Those components will be added to this personal repository only after their code and tests are consolidated and verified.
 
 ## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
-| Application UI | Python, Streamlit |
+| Application UI (planned migration) | Python, Streamlit |
 | PDF processing | PyMuPDF, pdfplumber |
 | Image and OCR processing | Pillow, OpenCV, Tesseract, pytesseract |
-| Analysis | Python, NumPy, pandas |
-| AI integration | Google Generative Language API (optional) |
-| Reports | ReportLab |
-| Persistence | SQLite |
+| Analysis | Python standard library, PyMuPDF, Pillow |
+| AI integration (planned migration) | Google Generative Language API (optional) |
+| Reports (planned migration) | ReportLab |
 | Configuration / utilities | python-dotenv, Requests, standard-library modules |
 
 Exact package constraints are maintained in [requirements.txt](requirements.txt).
 
 ## Project structure
 
-The code is being organized as one cohesive application rather than separate team-member folders:
+The code is organized as one cohesive application rather than separate team-member folders:
 
 ```text
 .
-├── app.py
 ├── veridoc/
 │   ├── __init__.py
 │   ├── ingestion.py
@@ -107,25 +92,25 @@ The code is being organized as one cohesive application rather than separate tea
 │   ├── fields.py
 │   ├── consistency.py
 │   ├── pipeline.py
-│   ├── analysis/
-│   ├── ai/
-│   ├── evidence/
-│   ├── reports/
-│   ├── storage/
-│   ├── ui/
-│   └── utils/
+│   └── analysis/
+│       ├── fingerprint.py
+│       ├── formatting.py
+│       ├── metadata.py
+│       ├── visual.py
+│       └── forensics.py
 ├── tests/
 ├── docs/
 ├── requirements.txt
+├── requirements-dev.txt
 ├── .gitignore
 └── README.md
 ```
 
-The package is being migrated and consolidated in stages. A module is considered available only after its source is added and reviewed; the planned subpackages above will fill in as the migration progresses.
+The package is being migrated in stages. The current repository contains the modules shown above; the dashboard and additional planned subpackages are not yet present.
 
 ## Getting started
 
-The integrated source uses Python 3.9+ and Tesseract OCR installed separately.
+The migrated analysis modules use Python 3.9+ and the dependencies listed in `requirements.txt`. OCR additionally requires Tesseract to be installed separately.
 
 ### 1. Clone the repository
 
@@ -152,38 +137,26 @@ source .venv/bin/activate
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 ### 4. Install Tesseract OCR
 
-Install Tesseract for your operating system and ensure its executable is available on PATH. On macOS with Homebrew:
-
-```bash
-brew install tesseract
-```
-
-On Windows, install the Tesseract OCR application and add its installation directory to PATH. Verify it with:
+Install Tesseract for your operating system and ensure its executable is available on PATH. On Windows, install the Tesseract OCR application and add its installation directory to PATH. Verify it with:
 
 ```bash
 tesseract --version
 ```
 
-### 5. Configure optional AI reasoning
-
-The source supports an AI-assisted reasoning integration using a Google AI API key. Keep the key in your local environment (for example, `GEMINI_API_KEY`) and **never commit it**. The local assessment path should remain usable when an API key is not configured.
-
-### 6. Run VERIDOC
-
-When the integrated application entry point and supporting modules are present, run:
+### 5. Run the tests
 
 ```bash
-streamlit run app.py
+python -m pytest -q
 ```
 
-Open the local URL printed by Streamlit (normally `http://localhost:8501`).
+### 6. Application entry point
 
-> The current personal repository is a staged migration. Do not assume the full dashboard is runnable until all application modules have been transferred and verified.
+The personal repository currently provides the reusable analysis pipeline and tests. The full Streamlit dashboard entry point has not yet been migrated, so `streamlit run app.py` is not available in this repository snapshot.
 
 ## Team and contributions
 
@@ -212,6 +185,7 @@ The personal portfolio copy preserves the original team attribution. The origina
 - Review evidence in the context of the document and its source.
 - OCR can misread characters; extracted values should be checked against the page.
 - Metadata can be absent, rewritten, or legitimately changed by document workflows.
+- An uncommon font or image placement can have legitimate reasons and must be reviewed in context.
 - Keep API credentials, uploaded personal documents, local databases, and generated reports out of public commits unless they are intentionally sanitized and approved for publication.
 - Do not upload confidential or personally identifiable documents to third-party services without authorization.
 
@@ -219,13 +193,13 @@ The personal portfolio copy preserves the original team attribution. The origina
 
 - [x] Create the personal portfolio repository.
 - [x] Record original team roles and source repository.
-- [x] Establish one unified `veridoc/` package for the initial Document Intelligence layer.
-- [ ] Consolidate formatting, metadata, and visual analysis modules.
+- [x] Establish one unified `veridoc/` package for the Document Intelligence layer.
+- [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
 - [ ] Consolidate evidence aggregation, AI reasoning, and risk assessment.
 - [ ] Consolidate dashboard, report generation, and persistence.
-- [ ] Preserve original license and third-party notices.
-- [ ] Exclude nested Git metadata, local databases, generated reports, and private samples.
-- [ ] Run the complete test suite and verify the Streamlit entry point.
+- [x] Preserve original license and third-party notices.
+- [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
+- [ ] Run the complete test suite in the target development environment and verify the final application entry point.
 
 ---
 
