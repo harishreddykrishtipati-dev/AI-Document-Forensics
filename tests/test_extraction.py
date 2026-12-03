@@ -16,13 +16,13 @@ def _make_mixed_pdf(path):
 def test_pdf_uses_text_layer_and_ocr_only_for_scanned_pages(tmp_path, monkeypatch):
     file_path = tmp_path / "mixed.pdf"
     _make_mixed_pdf(file_path)
-    ocr_calls = []
+    ocr_inputs = []
 
     monkeypatch.setattr(extraction, "_configure_tesseract", lambda: None)
     monkeypatch.setattr(
         extraction.pytesseract,
         "image_to_string",
-        lambda image: ocr_calls.append(image) or "Recognized scan text",
+        lambda image: ocr_inputs.append(image) or "Recognized scan text",
     )
 
     result = extraction.extract_pdf_text(str(file_path))
@@ -32,20 +32,21 @@ def test_pdf_uses_text_layer_and_ocr_only_for_scanned_pages(tmp_path, monkeypatc
     assert [page["method"] for page in result["pages"]] == ["pdf_text", "ocr"]
     assert result["pages"][0]["text"] == "Selectable text"
     assert result["pages"][1]["text"] == "Recognized scan text"
-    assert result["text"] == "Selectable text\nRecognized scan text"
-    assert len(ocr_calls) == 1
+    assert result["text"] == "Selectable text\\nRecognized scan text"
+    assert len(ocr_inputs) == 1
+    assert ocr_inputs[0].mode == "L"
 
 
-def test_image_extraction_converts_input_to_rgb_before_ocr(tmp_path, monkeypatch):
+def test_image_extraction_preprocesses_alpha_image_before_ocr(tmp_path, monkeypatch):
     file_path = tmp_path / "scan.png"
-    Image.new("RGBA", (20, 10), (255, 255, 255, 120)).save(file_path)
-    observed_modes = []
+    Image.new("RGBA", (20, 10), (120, 120, 120, 120)).save(file_path)
+    observed = []
 
     monkeypatch.setattr(extraction, "_configure_tesseract", lambda: None)
     monkeypatch.setattr(
         extraction.pytesseract,
         "image_to_string",
-        lambda image: observed_modes.append(image.mode) or "Image text",
+        lambda image: observed.append((image.mode, image.getextrema())) or "Image text",
     )
 
     result = extraction.extract_image_text(str(file_path))
@@ -54,7 +55,19 @@ def test_image_extraction_converts_input_to_rgb_before_ocr(tmp_path, monkeypatch
     assert result["method"] == "ocr"
     assert result["page_count"] == 1
     assert result["text"] == "Image text"
-    assert observed_modes == ["RGB"]
+    assert observed[0][0] == "L"
+    assert observed[0][1] == (0, 0)
+
+
+def test_ocr_preprocessing_expands_contrast_without_mutating_source():
+    source = Image.new("RGB", (3, 1))
+    source.putdata([(100, 100, 100), (120, 120, 120), (140, 140, 140)])
+
+    prepared = extraction._prepare_ocr_image(source)
+
+    assert source.mode == "RGB"
+    assert prepared.mode == "L"
+    assert prepared.getextrema() == (0, 255)
 
 
 def test_extraction_dispatches_supported_images_and_rejects_unknown_types(
