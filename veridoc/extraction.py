@@ -5,7 +5,7 @@ from pathlib import Path
 
 import fitz
 import pytesseract
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 def _configure_tesseract() -> None:
@@ -14,9 +14,19 @@ def _configure_tesseract() -> None:
     if configured_path and Path(configured_path).is_file():
         pytesseract.pytesseract.tesseract_cmd = configured_path
     elif os.name == "nt":
-        default_path = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+        default_path = Path(r"C:\\Program Files\\Tesseract-OCR\\tesseract.exe")
         if default_path.is_file():
             pytesseract.pytesseract.tesseract_cmd = str(default_path)
+
+
+def _prepare_ocr_image(image: Image.Image) -> Image.Image:
+    """Normalize an OCR input to grayscale with expanded contrast.
+
+    This creates a derived image and never modifies the source document. It
+    keeps preprocessing deterministic and leaves binarization to Tesseract.
+    """
+    grayscale = image.convert("L")
+    return ImageOps.autocontrast(grayscale)
 
 
 def extract_pdf_text(file_path: str) -> dict:
@@ -35,13 +45,13 @@ def extract_pdf_text(file_path: str) -> dict:
                         "RGB", (pixmap.width, pixmap.height), pixmap.samples
                     )
                     _configure_tesseract()
-                    text = pytesseract.image_to_string(image).strip()
+                    text = pytesseract.image_to_string(_prepare_ocr_image(image)).strip()
                     method = "ocr"
                 pages.append({"page": page_number, "text": text, "method": method})
                 if text:
                     full_text.append(text)
         return {"success": True, "method": "pdf_text_or_ocr",
-                "page_count": len(pages), "text": "\n".join(full_text),
+                "page_count": len(pages), "text": "\\n".join(full_text),
                 "pages": pages, "error": None}
     except Exception as error:
         return {"success": False, "method": "pdf_text_or_ocr",
@@ -53,7 +63,8 @@ def extract_image_text(file_path: str) -> dict:
     try:
         _configure_tesseract()
         with Image.open(file_path) as source_image:
-            text = pytesseract.image_to_string(source_image.convert("RGB")).strip()
+            prepared_image = _prepare_ocr_image(source_image)
+            text = pytesseract.image_to_string(prepared_image).strip()
         return {"success": True, "method": "ocr", "page_count": 1,
                 "text": text, "pages": [{"page": 1, "text": text, "method": "ocr"}],
                 "error": None}
