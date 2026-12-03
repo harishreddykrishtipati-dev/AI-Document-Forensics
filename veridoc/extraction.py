@@ -25,6 +25,11 @@ def _prepare_ocr_image(image: Image.Image) -> Image.Image:
     This creates a derived image and never modifies the source document. It
     keeps preprocessing deterministic and leaves binarization to Tesseract.
     """
+    if "A" in image.getbands() or "transparency" in image.info:
+        rgba = image.convert("RGBA")
+        background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        image = Image.alpha_composite(background, rgba).convert("RGB")
+
     grayscale = image.convert("L")
     return ImageOps.autocontrast(grayscale)
 
