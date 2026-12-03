@@ -21,8 +21,9 @@ python -m pytest -q tests/test_ingestion.py
 python -m pytest -q tests/test_fields_consistency.py
 python -m pytest -q tests/test_document_pipeline.py
 python -m pytest -q tests/test_forensics.py
+python -m pytest -q tests/test_extraction.py
 ```
 
 The tests cover supported and unsupported input paths, field extraction, conflicting and missing values, pipeline stage handling, SHA-256 fingerprints, PDF and image metadata, PDF text-span formatting summaries, embedded image placement, and isolated failure handling across forensic stages.
 
-The OCR integration still depends on a working Tesseract installation. The formatting and visual tests exercise the migrated analysis modules with synthetic PDF content, not real user documents. The visual module currently reports image placements and basic image properties; it does not perform Error Level Analysis (ELA).
+The extraction tests mock Tesseract so OCR preprocessing and dispatch behavior can be checked without installing the OCR engine. OCR integration on real documents still depends on a working Tesseract installation. Preprocessing converts OCR inputs to grayscale, expands contrast, and composites transparent pixels over white; the source file is not modified. The formatting and visual tests exercise the migrated analysis modules with synthetic PDF content, not real user documents. The visual module currently reports image placements and basic image properties; it does not perform Error Level Analysis (ELA).
