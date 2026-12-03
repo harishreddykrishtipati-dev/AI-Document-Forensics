@@ -52,6 +52,7 @@ flowchart TD
 - Accept PDF, PNG, JPG, and JPEG inputs.
 - Extract selectable PDF text with PyMuPDF.
 - Use Tesseract OCR as a fallback for scanned or image-based pages.
+- Normalize OCR inputs to grayscale with contrast expansion; transparent image pixels are composited over white before recognition.
 - Identify candidate fields such as names, certificate identifiers, issuers, courses, and dates.
 - Check for conflicting repeated values and missing expected fields.
 
