@@ -70,6 +70,17 @@ def test_ocr_preprocessing_expands_contrast_without_mutating_source():
     assert prepared.getextrema() == (0, 255)
 
 
+def test_ocr_preprocessing_composites_transparency_on_white():
+    source = Image.new("RGBA", (2, 1))
+    source.putdata([(0, 0, 0, 0), (0, 0, 0, 255)])
+
+    prepared = extraction._prepare_ocr_image(source)
+
+    assert prepared.mode == "L"
+    assert prepared.getpixel((0, 0)) == 255
+    assert prepared.getpixel((1, 0)) == 0
+
+
 def test_extraction_dispatches_supported_images_and_rejects_unknown_types(
     tmp_path, monkeypatch
 ):
