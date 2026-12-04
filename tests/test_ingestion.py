@@ -31,3 +31,19 @@ def test_accepts_supported_extensions_case_insensitively(tmp_path):
         "file_type": "pdf",
         "error": None,
     }
+
+
+def test_accepts_each_supported_image_extension_case_insensitively(tmp_path):
+    for filename, expected_type in (
+        ("scan.PNG", "png"),
+        ("scan.JPG", "jpg"),
+        ("scan.JPEG", "jpeg"),
+    ):
+        file_path = tmp_path / filename
+        file_path.write_bytes(b"synthetic image placeholder")
+
+        result = validate_document(str(file_path))
+
+        assert result["valid"] is True
+        assert result["file_type"] == expected_type
+        assert result["filename"] == filename
