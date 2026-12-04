@@ -41,3 +41,31 @@ def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_pat
     assert result["forensics"]["fingerprint"]["status"] == "complete"
     assert result["forensics"]["fingerprint"]["value"]
     assert result["forensics"]["metadata"]["status"] == "error"
+
+
+def test_pipeline_preserves_extracted_content_if_forensics_orchestrator_raises(
+    tmp_path, monkeypatch
+):
+    file_path = tmp_path / "certificate.pdf"
+    file_path.write_bytes(b"%PDF-placeholder")
+    monkeypatch.setattr(pipeline, "extract_text", lambda _: {
+        "success": True, "method": "pdf_text", "page_count": 1,
+        "text": "Name: Harish Reddy",
+        "pages": [{"page": 1, "text": "Name: Harish Reddy", "method": "pdf_text"}],
+        "error": None,
+    })
+
+    def fail_forensics(_):
+        raise RuntimeError("unexpected orchestration failure")
+
+    monkeypatch.setattr(pipeline, "analyze_forensics", fail_forensics)
+
+    result = pipeline.process_document(str(file_path))
+
+    assert result["success"] is True
+    assert result["stage"] == "complete"
+    assert result["fields"]["primary"]["name"] == "Harish Reddy"
+    assert result["forensics"] == {
+        "status": "error",
+        "error": "unexpected orchestration failure",
+    }
