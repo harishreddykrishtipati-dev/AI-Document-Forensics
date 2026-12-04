@@ -8,6 +8,14 @@ from .fields import extract_fields, get_primary_fields
 from .ingestion import validate_document
 
 
+def _run_forensics_safely(file_path: str) -> dict:
+    """Keep an unexpected orchestration error from discarding extracted content."""
+    try:
+        return analyze_forensics(file_path)
+    except Exception as error:
+        return {"status": "error", "error": str(error)}
+
+
 def process_document(file_path: str) -> dict:
     """Validate, extract, identify fields, and collect forensic observations.
 
@@ -38,6 +46,6 @@ def process_document(file_path: str) -> dict:
         },
         "fields": {"all_detected": fields, "primary": get_primary_fields(fields)},
         "consistency": analyze_consistency(fields),
-        "forensics": analyze_forensics(file_path),
+        "forensics": _run_forensics_safely(file_path),
         "error": None,
     }
