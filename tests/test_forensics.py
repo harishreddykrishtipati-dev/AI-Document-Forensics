@@ -99,3 +99,61 @@ def test_forensics_keeps_each_analysis_stage_independent(tmp_path):
     assert result["formatting"]["status"] == "error"
     assert result["visual"]["status"] == "error"
     assert "proves tampering" in result["review_note"]
+
+
+def test_sha256_handles_empty_files_and_one_byte_chunks(tmp_path):
+    file_path = tmp_path / "empty.bin"
+    file_path.write_bytes(b"")
+    assert generate_sha256(str(file_path), chunk_size=1) == hashlib.sha256(b"").hexdigest()
+
+    file_path.write_bytes(b"abcdef")
+    assert generate_sha256(str(file_path), chunk_size=1) == hashlib.sha256(b"abcdef").hexdigest()
+
+
+def test_sha256_rejects_boolean_and_non_integer_chunk_sizes(tmp_path):
+    file_path = tmp_path / "payload.bin"
+    file_path.write_bytes(b"payload")
+
+    for invalid_size in (True, 1.5, "16", -1):
+        try:
+            generate_sha256(str(file_path), chunk_size=invalid_size)
+        except ValueError as error:
+            assert "positive integer" in str(error)
+        else:
+            raise AssertionError(f"Expected ValueError for {invalid_size!r}")
+
+
+def test_formatting_does_not_score_short_documents(tmp_path):
+    file_path = tmp_path / "short.pdf"
+    document = fitz.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "Short document", fontsize=12)
+    page.insert_text((72, 100), "A second line", fontsize=18)
+    document.save(file_path)
+    document.close()
+
+    result = analyze_formatting(str(file_path))
+
+    assert result["status"] == "complete"
+    assert result["total_text_spans"] == 2
+    assert result["scoring_applied"] is False
+    assert result["anomalies"] == []
+
+
+def test_visual_analysis_counts_multiple_placements_of_same_pdf_image(tmp_path):
+    file_path = tmp_path / "reused-image.pdf"
+    image_path = tmp_path / "reused.png"
+    Image.new("RGB", (12, 8), "white").save(image_path)
+    document = fitz.open()
+    page = document.new_page()
+    page.insert_image(fitz.Rect(40, 40, 100, 80), filename=str(image_path))
+    page.insert_image(fitz.Rect(120, 40, 180, 80), filename=str(image_path))
+    document.save(file_path)
+    document.close()
+
+    result = analyze_visuals(str(file_path))
+
+    assert result["status"] == "complete"
+    assert result["image_count"] == 2
+    assert [item["page"] for item in result["images"]] == [1, 1]
+    assert result["images"][0]["xref"] == result["images"][1]["xref"]
