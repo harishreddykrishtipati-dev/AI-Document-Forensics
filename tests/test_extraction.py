@@ -56,7 +56,8 @@ def test_image_extraction_preprocesses_alpha_image_before_ocr(tmp_path, monkeypa
     assert result["page_count"] == 1
     assert result["text"] == "Image text"
     assert observed[0][0] == "L"
-    assert observed[0][1] == (0, 0)
+    # 120/255 opacity gray composited over white becomes approximately 191.
+    assert observed[0][1] == (191, 191)
 
 
 def test_ocr_preprocessing_expands_contrast_without_mutating_source():
