@@ -28,7 +28,7 @@ def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_pat
     file_path.write_bytes(b"%PDF-placeholder")
     monkeypatch.setattr(pipeline, "extract_text", lambda _: {
         "success": True, "method": "pdf_text", "page_count": 1,
-        "text": "Name: Harish Reddy\nCertificate ID: CERT-101\nIssuer: Example University\nCourse: BTech CSE\nDate: 2026-08-25",
+        "text": "Name: Harish Reddy\nName: Alternate Person\nCertificate ID: CERT-101\nIssuer: Example University\nCourse: BTech CSE\nDate: 2026-08-25",
         "pages": [{"page": 1, "text": "sample text", "method": "pdf_text"}],
         "error": None,
     })
@@ -37,12 +37,14 @@ def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_pat
     assert result["stage"] == "complete"
     assert result["document"]["filename"] == "certificate.pdf"
     assert result["fields"]["primary"]["name"] == "Harish Reddy"
-    assert result["consistency"]["consistent"] is True
+    assert result["consistency"]["consistent"] is False
     assert result["forensics"]["fingerprint"]["status"] == "complete"
     assert result["forensics"]["fingerprint"]["value"]
     assert result["forensics"]["metadata"]["status"] == "error"
     assert result["evidence"]["status"] == "partial"
-    assert result["evidence"]["summary"]["total_findings"] >= 1
+    assert result["evidence"]["summary"]["total_findings"] == 1
+    assert result["evidence"]["findings"][0]["source"] == "consistency"
+    assert result["evidence"]["findings"][0]["severity"] == "high"
     assert result["evidence"]["summary"]["unavailable_sources"] >= 1
 
 
