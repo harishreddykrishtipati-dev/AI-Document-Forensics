@@ -18,9 +18,9 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | Metadata | Available PDF properties and selected image EXIF fields (GPS fields are not collected) |
 | Visual | Embedded PDF image placements and basic properties of source raster images |
 | Integrity | Streaming SHA-256 fingerprint of the exact input file bytes |
-| Orchestration | One pipeline that returns content results and independent forensic stage statuses |
+| Orchestration | One pipeline that returns content results, independent forensic stage statuses, and an aggregated evidence register |
 
-The current visual module does **not** implement Error Level Analysis (ELA), and the migrated implementation does not calculate MD5 fingerprints. Evidence aggregation, model-assisted reasoning, the risk engine, dashboard, case history, and report generation remain part of the broader migration plan rather than claims of a completed personal-repository feature set.
+The current visual module does **not** implement Error Level Analysis (ELA), and the migrated implementation does not calculate MD5 fingerprints. Model-assisted reasoning, the risk engine, dashboard, case history, and report generation remain part of the broader migration plan rather than claims of a completed personal-repository feature set.
 
 ## Why this project exists
 
@@ -61,10 +61,10 @@ flowchart TD
 - Read available PDF metadata and selected image EXIF properties.
 - Inspect embedded PDF image placements and basic source-image properties.
 - Calculate a streaming SHA-256 fingerprint for the exact file bytes.
-- Keep each forensic stage independent so one failed check does not discard the other observations.
+- Keep each forensic stage independent so one failed check does not discard the other observations.\n- Aggregate content conflicts and formatting review cues into a deterministic evidence register; report failed analysis stages separately.
 
 ### Planned migration areas
-The collaborative source project also includes AI-assisted reasoning, evidence aggregation, risk assessment, a Streamlit dashboard, local case history, and report generation. Those components will be added to this personal repository only after their code and tests are consolidated and verified.
+The remaining migration work includes AI-assisted reasoning, risk assessment, a Streamlit dashboard, local case history, and report generation. Those components will be added to this personal repository only after their code and tests are consolidated and verified.
 
 ## Technology stack
 
@@ -196,7 +196,7 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Record original team roles and source repository.
 - [x] Establish one unified `veridoc/` package for the Document Intelligence layer.
 - [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
-- [ ] Consolidate evidence aggregation, AI reasoning, and risk assessment.
+- [x] Consolidate deterministic evidence aggregation.\n- [ ] Consolidate AI reasoning and risk assessment.
 - [ ] Consolidate dashboard, report generation, and persistence.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
