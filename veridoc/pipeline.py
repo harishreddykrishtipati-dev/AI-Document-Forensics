@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from .analysis import analyze_forensics
+from .analysis.evidence import aggregate_evidence
 from .consistency import analyze_consistency
 from .extraction import extract_text
 from .fields import extract_fields, get_primary_fields
@@ -36,6 +37,8 @@ def process_document(file_path: str) -> dict:
                 "forensics": None, "error": extraction["error"]}
 
     fields = extract_fields(extraction["text"])
+    forensics = _run_forensics_safely(file_path)
+    evidence = aggregate_evidence(forensics, analyze_consistency(fields))
     return {
         "success": True,
         "stage": "complete",
@@ -46,6 +49,7 @@ def process_document(file_path: str) -> dict:
         },
         "fields": {"all_detected": fields, "primary": get_primary_fields(fields)},
         "consistency": analyze_consistency(fields),
-        "forensics": _run_forensics_safely(file_path),
+        "forensics": forensics,
+        "evidence": evidence,
         "error": None,
     }
