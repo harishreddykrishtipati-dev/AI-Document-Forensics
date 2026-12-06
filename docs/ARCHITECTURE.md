@@ -34,13 +34,15 @@ flowchart TD
 | `veridoc/analysis/formatting.py` | Summarize PDF text-span typography and cautious review cues | Implemented |
 | `veridoc/analysis/visual.py` | Inspect embedded PDF image placements and source-image properties | Implemented; ELA not yet implemented |
 | `veridoc/analysis/forensics.py` | Run independent analysis stages and preserve stage-specific errors | Implemented |
-| `veridoc/evidence/` | Normalize and aggregate evidence from analysis modules | Planned |
+| `veridoc/analysis/evidence.py` | Normalize consistency and formatting observations into a deterministic evidence register; report unavailable stages separately | Implemented |
 | `veridoc/ai/` | Optional model-assisted interpretation with a local fallback | Planned |
 | `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
 | `veridoc/storage/` | SQLite case history and persistence | Planned |
 | `veridoc/ui/` | Streamlit dashboard and reusable interface components | Planned |
 
 ## Evidence model
+
+`aggregate_evidence` combines content consistency findings and formatting review cues into a stable evidence register. It sorts findings by severity, retains source-specific details, and reports failed analyzer stages separately. Missing metadata and image placements are not automatically promoted to suspicious findings.
 
 The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering. Current formatting cues are intentionally conservative and require human review.
 
