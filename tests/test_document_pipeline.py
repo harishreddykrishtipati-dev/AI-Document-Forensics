@@ -41,6 +41,9 @@ def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_pat
     assert result["forensics"]["fingerprint"]["status"] == "complete"
     assert result["forensics"]["fingerprint"]["value"]
     assert result["forensics"]["metadata"]["status"] == "error"
+    assert result["evidence"]["status"] == "partial"
+    assert result["evidence"]["summary"]["total_findings"] >= 1
+    assert result["evidence"]["summary"]["unavailable_sources"] >= 1
 
 
 def test_pipeline_preserves_extracted_content_if_forensics_orchestrator_raises(
