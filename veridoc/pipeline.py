@@ -37,8 +37,9 @@ def process_document(file_path: str) -> dict:
                 "forensics": None, "error": extraction["error"]}
 
     fields = extract_fields(extraction["text"])
+    consistency = analyze_consistency(fields)
     forensics = _run_forensics_safely(file_path)
-    evidence = aggregate_evidence(forensics, analyze_consistency(fields))
+    evidence = aggregate_evidence(forensics, consistency)
     return {
         "success": True,
         "stage": "complete",
@@ -48,7 +49,7 @@ def process_document(file_path: str) -> dict:
             "text": extraction["text"], "pages": extraction["pages"],
         },
         "fields": {"all_detected": fields, "primary": get_primary_fields(fields)},
-        "consistency": analyze_consistency(fields),
+        "consistency": consistency,
         "forensics": forensics,
         "evidence": evidence,
         "error": None,
