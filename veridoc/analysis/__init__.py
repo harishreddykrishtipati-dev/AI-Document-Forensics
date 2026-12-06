@@ -5,8 +5,10 @@ from .formatting import analyze_formatting
 from .metadata import extract_metadata
 from .visual import analyze_visuals
 from .forensics import analyze_forensics
+from .evidence import aggregate_evidence
 
 __all__ = [
+    "aggregate_evidence",
     "analyze_forensics",
     "analyze_formatting",
     "analyze_visuals",
