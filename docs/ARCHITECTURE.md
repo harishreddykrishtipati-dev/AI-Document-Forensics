@@ -13,11 +13,12 @@ flowchart TD
     B --> F[Metadata analysis]
     B --> G[Visual inspection]
     B --> H[SHA-256 fingerprint]
-    D --> I[Structured pipeline result]
-    E --> I
-    F --> I
-    G --> I
-    H --> I
+    D --> J[Evidence aggregation]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    J --> I[Structured pipeline result]
 ```
 
 ## Package responsibilities
