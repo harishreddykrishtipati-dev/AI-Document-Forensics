@@ -5,6 +5,7 @@ format, editing history, and export settings; they are not proof of tampering.
 """
 
 import base64
+import math
 from io import BytesIO
 from pathlib import Path
 
@@ -48,7 +49,7 @@ def _measure_image(image: Image.Image, quality: int, source_format: str | None, 
     total_pixels = max(original.width * original.height, 1)
     mean_error = sum(level * count for level, count in enumerate(histogram)) / total_pixels
     threshold_pixels = sum(histogram[_PIXEL_THRESHOLD + 1:])
-    target = int(total_pixels * 0.95)
+    target = max(1, math.ceil(total_pixels * 0.95))
     cumulative = 0
     percentile_95 = 0
     for level, count in enumerate(histogram):
