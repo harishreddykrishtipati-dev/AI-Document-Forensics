@@ -18,7 +18,10 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | Metadata | Available PDF properties and selected image EXIF fields (GPS fields are not collected) |
 | Visual | Embedded PDF image placements, source-image properties, ELA metrics, and compact heatmap previews |
 | Integrity | Streaming SHA-256 fingerprint of the exact input file bytes |
-| Evidence | Aggregated findings with source references and unavailable-stage reporting |\n| Risk | Explainable severity-weighted screening score (0–100), with analysis coverage confidence |\n| AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |\n| Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
+| Evidence | Aggregated findings with source references and unavailable-stage reporting |
+| Risk | Explainable severity-weighted screening score (0–100), with analysis coverage confidence |
+| AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |
+| Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
 ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The dashboard, case history, and report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints.
 
@@ -44,7 +47,10 @@ flowchart TD
     F --> J
     G --> J
     H --> J
-    J --> I[Structured analysis result]
+    K --> J
+    J --> L[Explainable risk score]
+    L --> M[Optional Gemma review]
+    M --> I[Structured analysis result]
 ```
 
 ## Module details
@@ -62,10 +68,13 @@ flowchart TD
 - Read available PDF metadata and selected image EXIF properties.
 - Inspect embedded PDF image placements and basic source-image properties.
 - Calculate a streaming SHA-256 fingerprint for the exact file bytes.
-- Keep each forensic stage independent so one failed check does not discard the other observations.\n- Aggregate content conflicts and formatting review cues into a deterministic evidence register; report failed analysis stages separately.
+- Keep each forensic stage independent so one failed check does not discard the other observations.
+- Aggregate content conflicts and formatting review cues into a deterministic evidence register.
+- Calculate an explainable severity-weighted screening score, with missing analysis coverage reported separately.
+- Optionally ask a configured Gemma-compatible model to explain minimized evidence summaries; original documents and extracted field values are not sent.
 
 ### Planned migration areas
-The remaining migration work includes AI-assisted reasoning, risk assessment, a Streamlit dashboard, local case history, and report generation. Those components will be added to this personal repository only after their code and tests are consolidated and verified.
+The remaining migration work includes the Streamlit dashboard, local case history, and report generation. These components will be added after their code and tests are consolidated and verified.
 
 ## Technology stack
 
@@ -94,11 +103,16 @@ The code is organized as one cohesive application rather than separate team-memb
 │   ├── fields.py
 │   ├── consistency.py
 │   ├── pipeline.py
+│   ├── risk.py
+│   ├── ai/
+│   │   └── reasoning.py
 │   └── analysis/
 │       ├── fingerprint.py
 │       ├── formatting.py
 │       ├── metadata.py
 │       ├── visual.py
+│       ├── ela.py
+│       ├── evidence.py
 │       └── forensics.py
 ├── tests/
 ├── docs/
@@ -197,7 +211,8 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Record original team roles and source repository.
 - [x] Establish one unified `veridoc/` package for the Document Intelligence layer.
 - [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
-- [x] Consolidate deterministic evidence aggregation.\n- [ ] Consolidate AI reasoning and risk assessment.
+- [x] Consolidate deterministic evidence aggregation.
+- [ ] Consolidate AI reasoning and risk assessment.
 - [ ] Consolidate dashboard, report generation, and persistence.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
