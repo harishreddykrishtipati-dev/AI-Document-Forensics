@@ -17,6 +17,7 @@ def test_aggregate_evidence_combines_consistency_and_formatting_findings():
             }],
         },
         "visual": {"status": "complete", "image_count": 0, "images": []},
+        "ela": {"status": "complete", "image_count": 0, "images": []},
     }
     consistency = {
         "findings": [{
@@ -61,6 +62,7 @@ def test_failed_analyzer_is_reported_as_unavailable_not_as_a_finding():
         "metadata": {"status": "error", "error": "Malformed metadata"},
         "formatting": {"status": "complete", "anomalies": []},
         "visual": {"status": "complete", "images": []},
+        "ela": {"status": "complete", "images": []},
     }
 
     result = aggregate_evidence(forensics)
