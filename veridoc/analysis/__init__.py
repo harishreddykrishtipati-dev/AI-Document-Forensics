@@ -6,9 +6,11 @@ from .metadata import extract_metadata
 from .visual import analyze_visuals
 from .forensics import analyze_forensics
 from .evidence import aggregate_evidence
+from .ela import analyze_ela
 
 __all__ = [
     "aggregate_evidence",
+    "analyze_ela",
     "analyze_forensics",
     "analyze_formatting",
     "analyze_visuals",
