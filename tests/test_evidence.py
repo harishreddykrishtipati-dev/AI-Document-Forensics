@@ -18,7 +18,6 @@ def test_aggregate_evidence_combines_consistency_and_formatting_findings():
         },
         "visual": {"status": "complete", "image_count": 0, "images": []},
         "ela": {"status": "complete", "image_count": 0, "images": []},
-        "ela": {"status": "complete", "image_count": 0, "images": []},
     }
     consistency = {
         "findings": [{
@@ -48,6 +47,7 @@ def test_missing_metadata_and_visuals_are_not_promoted_to_findings():
         "metadata": {"status": "complete", "has_metadata": False, "metadata": {}},
         "formatting": {"status": "not_applicable", "anomalies": []},
         "visual": {"status": "complete", "image_count": 0, "images": []},
+        "ela": {"status": "complete", "image_count": 0, "images": []},
     }
 
     result = aggregate_evidence(forensics)
