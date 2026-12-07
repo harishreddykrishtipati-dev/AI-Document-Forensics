@@ -98,6 +98,7 @@ def test_forensics_keeps_each_analysis_stage_independent(tmp_path):
     assert result["metadata"]["status"] == "error"
     assert result["formatting"]["status"] == "error"
     assert result["visual"]["status"] == "error"
+    assert result["ela"]["status"] == "error"
     assert "proves tampering" in result["review_note"]
 
 
