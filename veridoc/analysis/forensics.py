@@ -1,14 +1,14 @@
 """Run independent forensic observations and preserve per-stage failures."""
 
+from .ela import analyze_ela
 from .fingerprint import generate_sha256
 from .formatting import analyze_formatting
 from .metadata import extract_metadata
-from .ela import analyze_ela
 from .visual import analyze_visuals
 
 
 def analyze_forensics(file_path: str) -> dict:
-    """Aggregate hash, metadata, formatting, and visual observations.
+    """Aggregate hash, metadata, formatting, visual, and ELA observations.
 
     Each stage is isolated so a malformed PDF metadata block, for example,
     does not prevent the remaining checks from returning useful results.
