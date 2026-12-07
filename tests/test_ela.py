@@ -29,6 +29,7 @@ def test_ela_returns_recompression_metrics_for_raster_image(tmp_path):
     assert 0 <= metrics["mean_error"] <= 255
     assert 0 <= metrics["p95_error"] <= 255
     assert 0 <= metrics["pixels_above_threshold_percent"] <= 100
+    assert metrics["preview_data_uri"].startswith("data:image/png;base64,")
     assert "not proof" in result["review_note"]
 
 
@@ -50,6 +51,7 @@ def test_ela_analyzes_embedded_pdf_images_once_per_xref(tmp_path):
     assert result["image_count"] == 1
     assert result["images"][0]["first_page"] == 1
     assert result["images"][0]["status"] == "complete"
+    assert result["images"][0]["preview_data_uri"].startswith("data:image/png;base64,")
 
 
 def test_ela_reports_pdf_without_embedded_images_as_not_applicable(tmp_path):
