@@ -21,10 +21,13 @@ python -m pytest -q tests/test_ingestion.py
 python -m pytest -q tests/test_fields_consistency.py
 python -m pytest -q tests/test_document_pipeline.py
 python -m pytest -q tests/test_forensics.py
-python -m pytest -q tests/test_extraction.py
+python -m pytest -q tests/test_ela.py
+python -m pytest -q tests/test_evidence.py
+python -m pytest -q tests/test_risk.py
+python -m pytest -q tests/test_ai_reasoning.py
 python -m pytest -q tests/test_extraction.py
 ```
 
-The tests cover supported and unsupported input paths, field extraction, conflicting and missing values, pipeline stage handling (including unexpected forensic orchestration failures), SHA-256 fingerprints and chunk-size validation, PDF and image metadata, PDF text-span formatting summaries, embedded image placement (including repeated placements of one image object), OCR preprocessing, and isolated failure handling across forensic stages.
+The tests cover supported and unsupported input paths, field extraction, conflicting and missing values, pipeline stage handling, SHA-256 fingerprints, metadata and formatting analysis, embedded image placements, ELA recompression metrics and heatmap previews, palette transparency handling, evidence aggregation, risk-score weights and coverage confidence, optional AI reasoning, and privacy-safe AI request payloads.
 
-The extraction tests mock Tesseract so OCR preprocessing and dispatch behavior can be checked without installing the OCR engine. OCR integration on real documents still depends on a working Tesseract installation. Preprocessing converts OCR inputs to grayscale, expands contrast, and composites transparent pixels over white; the source file is not modified. The formatting and visual tests exercise the migrated analysis modules with synthetic PDF content, not real user documents. The visual module currently reports image placements and basic image properties; it does not perform Error Level Analysis (ELA).
+The extraction tests mock Tesseract so OCR preprocessing and dispatch behavior can be checked without installing the OCR engine. OCR integration on real documents still depends on a working Tesseract installation. Preprocessing converts OCR inputs to grayscale, expands contrast, and composites transparent pixels over white; the source file is not modified. The formatting, visual, and ELA tests use synthetic PDF and raster fixtures, not private user documents. ELA previews are bounded to 512 pixels per side; PDF ELA previews are generated for at most 20 embedded image resources, with analysis capped at 200 resources.
