@@ -55,6 +55,7 @@ def test_ai_review_skips_cleanly_without_api_key(monkeypatch):
 
     assert result["status"] == "skipped"
     assert result["summary"] is None
+    assert result["model"] == "gemma-4-31b-it"
     assert "not configured" in result["limitations"][0]
 
 
