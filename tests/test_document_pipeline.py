@@ -46,6 +46,9 @@ def test_pipeline_returns_structured_document_intelligence_and_forensics(tmp_pat
     assert result["evidence"]["findings"][0]["source"] == "consistency"
     assert result["evidence"]["findings"][0]["severity"] == "high"
     assert result["evidence"]["summary"]["unavailable_sources"] >= 1
+    assert result["risk_assessment"]["status"] == "complete"
+    assert 0 <= result["risk_assessment"]["score"] <= 100
+    assert result["ai_review"]["status"] == "skipped"
 
 
 def test_pipeline_preserves_extracted_content_if_forensics_orchestrator_raises(
@@ -74,3 +77,5 @@ def test_pipeline_preserves_extracted_content_if_forensics_orchestrator_raises(
         "status": "error",
         "error": "unexpected orchestration failure",
     }
+    assert result["risk_assessment"]["status"] == "complete"
+    assert result["ai_review"]["status"] == "skipped"
