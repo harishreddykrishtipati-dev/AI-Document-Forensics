@@ -4,7 +4,7 @@ import json
 import os
 
 
-_DEFAULT_MODEL = "gemma-3-27b-it"
+_DEFAULT_MODEL = "gemma-4-31b-it"
 
 
 def _build_payload(evidence: dict, risk_assessment: dict, ela: dict | None) -> dict:
