@@ -4,6 +4,7 @@ from .fingerprint import generate_sha256
 from .formatting import analyze_formatting
 from .metadata import extract_metadata
 from .visual import analyze_visuals
+from .ela import analyze_ela
 
 
 def analyze_forensics(file_path: str) -> dict:
@@ -28,6 +29,7 @@ def analyze_forensics(file_path: str) -> dict:
         ("metadata", extract_metadata),
         ("formatting", analyze_formatting),
         ("visual", analyze_visuals),
+        ("ela", analyze_ela),
     ):
         try:
             result[key] = analyzer(file_path)
