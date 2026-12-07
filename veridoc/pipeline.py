@@ -3,6 +3,8 @@ from pathlib import Path
 
 from .analysis import analyze_forensics
 from .analysis.evidence import aggregate_evidence
+from .ai.reasoning import generate_ai_review
+from .risk import calculate_risk
 from .consistency import analyze_consistency
 from .extraction import extract_text
 from .fields import extract_fields, get_primary_fields
@@ -40,6 +42,8 @@ def process_document(file_path: str) -> dict:
     consistency = analyze_consistency(fields)
     forensics = _run_forensics_safely(file_path)
     evidence = aggregate_evidence(forensics, consistency)
+    risk_assessment = calculate_risk(evidence)
+    ai_review = generate_ai_review(evidence, risk_assessment, forensics.get("ela"))
     return {
         "success": True,
         "stage": "complete",
@@ -52,5 +56,7 @@ def process_document(file_path: str) -> dict:
         "consistency": consistency,
         "forensics": forensics,
         "evidence": evidence,
+        "risk_assessment": risk_assessment,
+        "ai_review": ai_review,
         "error": None,
     }
