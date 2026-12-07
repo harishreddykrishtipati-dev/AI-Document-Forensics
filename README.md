@@ -16,11 +16,11 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | Content | PDF text extraction, OCR fallback, candidate field extraction, and consistency checks |
 | Formatting | PDF text-span font and font-size summaries, with cautious uncommon-style review cues |
 | Metadata | Available PDF properties and selected image EXIF fields (GPS fields are not collected) |
-| Visual | Embedded PDF image placements and basic properties of source raster images |
+| Visual | Embedded PDF image placements, source-image properties, ELA metrics, and compact heatmap previews |
 | Integrity | Streaming SHA-256 fingerprint of the exact input file bytes |
-| Orchestration | One pipeline that returns content results, independent forensic stage statuses, and an aggregated evidence register |
+| Evidence | Aggregated findings with source references and unavailable-stage reporting |\n| Risk | Explainable severity-weighted screening score (0–100), with analysis coverage confidence |\n| AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |\n| Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
-The current visual module does **not** implement Error Level Analysis (ELA), and the migrated implementation does not calculate MD5 fingerprints. Model-assisted reasoning, the risk engine, dashboard, case history, and report generation remain part of the broader migration plan rather than claims of a completed personal-repository feature set.
+ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The dashboard, case history, and report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints.
 
 ## Why this project exists
 
@@ -75,7 +75,7 @@ The remaining migration work includes AI-assisted reasoning, risk assessment, a 
 | PDF processing | PyMuPDF, pdfplumber |
 | Image and OCR processing | Pillow, OpenCV, Tesseract, pytesseract |
 | Analysis | Python standard library, PyMuPDF, Pillow |
-| AI integration (planned migration) | Google Generative Language API (optional) |
+| AI integration | Google GenAI API with a configurable Gemma-compatible model (optional) |
 | Reports (planned migration) | ReportLab |
 | Configuration / utilities | python-dotenv, Requests, standard-library modules |
 
@@ -108,7 +108,7 @@ The code is organized as one cohesive application rather than separate team-memb
 └── README.md
 ```
 
-The package is being migrated in stages. The current repository contains the modules shown above; the dashboard and additional planned subpackages are not yet present.
+The package is being migrated in stages. The dashboard, persistence, and report-generation components are not yet present.
 
 ## Getting started
 
