@@ -18,6 +18,7 @@ def test_aggregate_evidence_combines_consistency_and_formatting_findings():
         },
         "visual": {"status": "complete", "image_count": 0, "images": []},
         "ela": {"status": "complete", "image_count": 0, "images": []},
+        "ela": {"status": "complete", "image_count": 0, "images": []},
     }
     consistency = {
         "findings": [{
