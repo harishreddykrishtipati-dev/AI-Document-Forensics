@@ -13,6 +13,7 @@ def test_pipeline_returns_ingestion_error_for_unsupported_file(tmp_path):
 def test_pipeline_stops_cleanly_when_extraction_fails(tmp_path, monkeypatch):
     file_path = tmp_path / "document.pdf"
     file_path.write_bytes(b"%PDF-placeholder")
+    monkeypatch.setattr(pipeline, "generate_ai_review", lambda *args: {"status": "skipped"})
     monkeypatch.setattr(pipeline, "extract_text", lambda _: {
         "success": False, "method": "pdf_text_or_ocr", "page_count": 0,
         "text": "", "pages": [], "error": "simulated extraction failure",
@@ -67,6 +68,7 @@ def test_pipeline_preserves_extracted_content_if_forensics_orchestrator_raises(
         raise RuntimeError("unexpected orchestration failure")
 
     monkeypatch.setattr(pipeline, "analyze_forensics", fail_forensics)
+    monkeypatch.setattr(pipeline, "generate_ai_review", lambda *args: {"status": "skipped"})
 
     result = pipeline.process_document(str(file_path))
 
