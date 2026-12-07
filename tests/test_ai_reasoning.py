@@ -101,7 +101,7 @@ def test_ai_review_rejects_non_dictionary_inputs():
 
 
 def test_ai_review_accepts_json_inside_markdown_fence():
-    fenced = "```json\\n{\"summary\":\"Review the evidence.\",\"observations\":[],\"review_steps\":[],\"limitations\":[]}\\n```"
+    fenced = "```json\n{\"summary\":\"Review the evidence.\",\"observations\":[],\"review_steps\":[],\"limitations\":[]}\n```"
     client = FakeClient(fenced)
 
     result = generate_ai_review({"findings": [], "summary": {}}, {}, client=client)
