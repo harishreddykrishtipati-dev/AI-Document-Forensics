@@ -49,8 +49,11 @@ def _build_payload(evidence: dict, risk_assessment: dict, ela: dict | None) -> d
 def _parse_response(response_text: str) -> dict:
     """Parse a JSON object, tolerating a surrounding Markdown code fence."""
     text = (response_text or "").strip()
-    text = re.sub(r"^\`{3}(?:json)?\s*", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"\s*\`{3}$", "", text)
+    fence = chr(96) * 3
+    if text.startswith(fence):
+        lines = text.splitlines()
+        if len(lines) >= 3 and lines[-1].strip() == fence:
+            text = "\n".join(lines[1:-1]).strip()
     parsed = json.loads(text)
     if not isinstance(parsed, dict):
         raise ValueError("AI response must be a JSON object")
@@ -73,7 +76,6 @@ def _parse_response(response_text: str) -> dict:
         "review_steps": review_steps[:8],
         "limitations": limitations[:8],
     }
-
 
 def generate_ai_review(
     evidence: dict,
