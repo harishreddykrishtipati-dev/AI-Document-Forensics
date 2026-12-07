@@ -3,8 +3,8 @@
 from .fingerprint import generate_sha256
 from .formatting import analyze_formatting
 from .metadata import extract_metadata
-from .visual import analyze_visuals
 from .ela import analyze_ela
+from .visual import analyze_visuals
 
 
 def analyze_forensics(file_path: str) -> dict:
