@@ -28,7 +28,7 @@ def _measure_image(image: Image.Image, quality: int, source_format: str | None) 
     if image.width * image.height > _MAX_IMAGE_PIXELS:
         raise ValueError(f"Image exceeds the {_MAX_IMAGE_PIXELS:,}-pixel analysis limit")
 
-    if "A" in image.getbands():
+    if "A" in image.getbands() or "transparency" in image.info:
         rgba = image.convert("RGBA")
         background = Image.new("RGBA", rgba.size, "white")
         original = Image.alpha_composite(background, rgba).convert("RGB")
