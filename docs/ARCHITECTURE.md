@@ -13,6 +13,7 @@ flowchart TD
     B --> F[Metadata analysis]
     B --> G[Visual inspection]
     B --> H[SHA-256 fingerprint]
+    B --> K[ELA image analysis]
     D --> J[Evidence aggregation]
     E --> J
     F --> J
