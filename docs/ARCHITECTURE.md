@@ -33,9 +33,12 @@ flowchart TD
 | `veridoc/analysis/fingerprint.py` | Stream SHA-256 digest calculation | Implemented |
 | `veridoc/analysis/metadata.py` | Read PDF metadata and selected image EXIF properties | Implemented |
 | `veridoc/analysis/formatting.py` | Summarize PDF text-span typography and cautious review cues | Implemented |
-| `veridoc/analysis/visual.py` | Inspect embedded PDF image placements and source-image properties | Implemented; ELA not yet implemented |
+| `veridoc/analysis/visual.py` | Inspect embedded PDF image placements and source-image properties | Implemented |
+| `veridoc/analysis/ela.py` | Measure JPEG recompression differences for source images and embedded PDF image resources | Implemented; review-only metrics |
 | `veridoc/analysis/forensics.py` | Run independent analysis stages and preserve stage-specific errors | Implemented |
 | `veridoc/analysis/evidence.py` | Normalize consistency and formatting observations into a deterministic evidence register; report unavailable stages separately | Implemented |
+| `veridoc/risk.py` | Calculate a severity-weighted screening score with explicit factors and coverage confidence | Implemented |
+| `veridoc/ai/reasoning.py` | Optional Gemma-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |
 | `veridoc/ai/` | Optional model-assisted interpretation with a local fallback | Planned |
 | `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
 | `veridoc/storage/` | SQLite case history and persistence | Planned |
@@ -43,7 +46,7 @@ flowchart TD
 
 ## Evidence model
 
-`aggregate_evidence` combines content consistency findings and formatting review cues into a stable evidence register. It sorts findings by severity, retains source-specific details, and reports failed analyzer stages separately. Missing metadata and image placements are not automatically promoted to suspicious findings.
+`aggregate_evidence` combines content consistency findings and formatting review cues into a stable evidence register. It sorts findings by severity, retains source-specific details, and reports failed analyzer stages separately. Missing metadata and image placements are not automatically promoted to suspicious findings.\n\n`analyze_ela` compares source images or extracted PDF image resources with a JPEG recompression and returns error-level metrics. It does not render a heatmap or assign a suspicious/not-suspicious verdict. Results depend on image format, content, and export history.\n\n`calculate_risk` maps evidence severities to documented weights (critical 40, high 25, medium 12, low 4, info 1), caps the sum at 100, and reports analysis coverage separately. The score is not a probability.\n\n`generate_ai_review` optionally calls a configured Gemma-compatible model through Google GenAI. It sends only finding categories, severities, aggregate counts, risk summary, and ELA metrics—not source files, extracted text, file paths, or extracted field values. Without an API key, the AI stage is skipped and rule-based scoring still works.
 
 The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering. Current formatting cues are intentionally conservative and require human review.
 
