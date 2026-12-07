@@ -51,7 +51,7 @@ flowchart TD
 
 `aggregate_evidence` combines content consistency findings and formatting review cues into a stable evidence register. It sorts findings by severity, retains source-specific details, and reports failed analyzer stages separately. Missing metadata and image placements are not automatically promoted to suspicious findings.
 
-`analyze_ela` compares source images or extracted PDF image resources with a JPEG recompression and returns error-level metrics. It does not render a heatmap or assign a suspicious/not-suspicious verdict. Results depend on image format, content, and export history.
+`analyze_ela` compares source images or extracted PDF image resources with a JPEG recompression and returns error-level metrics and bounded PNG heatmap previews. It does not assign a suspicious/not-suspicious verdict. Results depend on image format, content, and export history.
 
 `calculate_risk` maps evidence severities to documented weights (critical 40, high 25, medium 12, low 4, info 1), caps the sum at 100, and reports analysis coverage separately. The score is not a probability.
 
