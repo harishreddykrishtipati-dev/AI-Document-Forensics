@@ -98,3 +98,13 @@ def test_ai_review_rejects_non_dictionary_inputs():
 
     with pytest.raises(TypeError, match="must be dictionaries"):
         generate_ai_review([], {})
+
+
+def test_ai_review_accepts_json_inside_markdown_fence():
+    fenced = "```json\\n{\"summary\":\"Review the evidence.\",\"observations\":[],\"review_steps\":[],\"limitations\":[]}\\n```"
+    client = FakeClient(fenced)
+
+    result = generate_ai_review({"findings": [], "summary": {}}, {}, client=client)
+
+    assert result["status"] == "complete"
+    assert result["summary"] == "Review the evidence."
