@@ -23,7 +23,7 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |
 | Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
-ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The dashboard, case history, and report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints.
+ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The dashboard, case history, and report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
 
 ## Why this project exists
 
@@ -42,6 +42,7 @@ flowchart TD
     B --> F[Metadata inspection]
     B --> G[Visual inspection]
     B --> H[SHA-256 fingerprint]
+    B --> K[ELA image analysis]
     D --> J[Evidence aggregation]
     E --> J
     F --> J
@@ -67,6 +68,7 @@ flowchart TD
 - Summarize PDF text-span font and size patterns; uncommon styles are surfaced as review cues, not verdicts.
 - Read available PDF metadata and selected image EXIF properties.
 - Inspect embedded PDF image placements and basic source-image properties.
+- Run JPEG recompression analysis on raster images and embedded PDF image resources; return bounded PNG heatmap previews and review metrics.
 - Calculate a streaming SHA-256 fingerprint for the exact file bytes.
 - Keep each forensic stage independent so one failed check does not discard the other observations.
 - Aggregate content conflicts and formatting review cues into a deterministic evidence register.
