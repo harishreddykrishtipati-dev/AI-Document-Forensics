@@ -48,7 +48,7 @@ The score is a transparent engineering heuristic, not a calibrated probability o
 
 ## Optional Gemma-compatible AI review
 
-The AI stage uses the Google GenAI API and defaults to `gemma-3-27b-it`. Override the model with `VERIDOC_AI_MODEL` if your API account uses a different supported model.
+The AI stage uses the Google GenAI API and defaults to `gemma-4-31b-it`. Override the model with `VERIDOC_AI_MODEL` if your API account uses a different supported model.
 
 1. Copy `.env.example` to `.env`.
 2. Set `GEMINI_API_KEY` to your Google AI Studio API key.
