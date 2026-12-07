@@ -4,7 +4,6 @@ ELA is a triage aid. Recompression differences depend on image content,
 format, editing history, and export settings; they are not proof of tampering.
 """
 
-from collections import Counter
 from io import BytesIO
 from pathlib import Path
 
@@ -114,6 +113,7 @@ def analyze_ela(file_path: str, quality: int = _DEFAULT_QUALITY) -> dict:
             results = []
             failures = []
             seen_xrefs = set()
+            truncated = False
             with fitz.open(path) as document:
                 for page_number, page in enumerate(document, start=1):
                     for image_info in page.get_images(full=True):
@@ -144,7 +144,7 @@ def analyze_ela(file_path: str, quality: int = _DEFAULT_QUALITY) -> dict:
                                 "status": "error",
                                 "error": str(error),
                             })
-                    if len(results) + len(failures) >= _MAX_PDF_IMAGES:
+                    if truncated:
                         break
 
             if not results and not failures:
@@ -162,7 +162,7 @@ def analyze_ela(file_path: str, quality: int = _DEFAULT_QUALITY) -> dict:
                 "image_count": len(results),
                 "images": results,
                 "failed_images": failures,
-                "truncated": len(seen_xrefs) >= _MAX_PDF_IMAGES,
+                "truncated": truncated,
                 "error": None,
                 "review_note": "ELA measures extracted image resources, not the full rendered page. Differences are not proof of manipulation.",
             }
