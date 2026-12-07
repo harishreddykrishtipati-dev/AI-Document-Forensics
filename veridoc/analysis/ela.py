@@ -120,9 +120,10 @@ def analyze_ela(file_path: str, quality: int = _DEFAULT_QUALITY) -> dict:
                         xref = image_info[0]
                         if xref in seen_xrefs:
                             continue
-                        seen_xrefs.add(xref)
-                        if len(results) + len(failures) >= _MAX_PDF_IMAGES:
+                        if len(seen_xrefs) >= _MAX_PDF_IMAGES:
+                            truncated = True
                             break
+                        seen_xrefs.add(xref)
                         try:
                             extracted = document.extract_image(xref)
                             measured = _analyze_bytes(extracted["image"], quality)
