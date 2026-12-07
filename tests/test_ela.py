@@ -94,3 +94,17 @@ def test_ela_marks_unsupported_file_type_not_applicable(tmp_path):
 
     assert result["status"] == "not_applicable"
     assert result["error"] == "Unsupported file type."
+
+
+def test_ela_composites_palette_transparency_before_recompression(tmp_path):
+    path = tmp_path / "palette-transparent.png"
+    image = Image.new("P", (20, 20), 1)
+    image.putpalette([0, 0, 0, 255, 255, 255] + [0] * 762)
+    image.info["transparency"] = 0
+    image.save(path, transparency=0)
+
+    result = analyze_ela(str(path))
+
+    assert result["status"] == "complete"
+    assert result["images"][0]["width"] == 20
+    assert result["images"][0]["height"] == 20
