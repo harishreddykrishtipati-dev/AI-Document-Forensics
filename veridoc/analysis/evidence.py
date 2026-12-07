@@ -84,7 +84,7 @@ def aggregate_evidence(forensics: dict, consistency: dict | None = None) -> dict
                 "interpretation": "Formatting differences may be intentional, such as headings or emphasis; inspect the cited text in context.",
             })
 
-    for source in ("fingerprint", "metadata", "formatting", "visual"):
+    for source in ("fingerprint", "metadata", "formatting", "visual", "ela"):
         stage = forensics.get(source)
         if isinstance(stage, dict) and stage.get("status") == "error":
             if not any(item["source"] == source for item in unavailable_sources):
