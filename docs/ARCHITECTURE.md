@@ -42,7 +42,7 @@ flowchart TD
 | `veridoc/analysis/forensics.py` | Run independent analysis stages and preserve stage-specific errors | Implemented |
 | `veridoc/analysis/evidence.py` | Normalize consistency and formatting observations into a deterministic evidence register; report unavailable stages separately | Implemented |
 | `veridoc/risk.py` | Calculate a severity-weighted screening score with explicit factors and coverage confidence | Implemented |
-| `veridoc/ai/reasoning.py` | Optional Gemma-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |
+| `veridoc/ai/reasoning.py` | Optional Gemma 4-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |
 | `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
 | `veridoc/storage/` | SQLite case history and persistence | Planned |
 | `veridoc/ui/` | Streamlit dashboard and reusable interface components | Planned |
@@ -55,7 +55,7 @@ flowchart TD
 
 `calculate_risk` maps evidence severities to documented weights (critical 40, high 25, medium 12, low 4, info 1), caps the sum at 100, and reports analysis coverage separately. The score is not a probability.
 
-`generate_ai_review` optionally calls a configured Gemma-compatible model through Google GenAI. It sends only finding categories, severities, aggregate counts, risk summary, and ELA metrics—not source files, extracted text, file paths, or extracted field values. Without an API key, the AI stage is skipped and rule-based scoring still works.
+`generate_ai_review` optionally calls a configured Gemma 4-compatible model through Google GenAI. It sends only finding categories, severities, aggregate counts, risk summary, and ELA metrics—not source files, extracted text, file paths, or extracted field values. Without an API key, the AI stage is skipped and rule-based scoring still works.
 
 The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering. Current formatting cues are intentionally conservative and require human review.
 
