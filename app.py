@@ -1,9 +1,7 @@
 """Streamlit dashboard for the VERIDOC document-forensics pipeline."""
 
-import json
 import os
 import tempfile
-from pathlib import Path
 
 import streamlit as st
 
