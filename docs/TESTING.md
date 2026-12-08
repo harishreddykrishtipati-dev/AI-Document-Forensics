@@ -31,3 +31,7 @@ python -m pytest -q tests/test_extraction.py
 The tests cover supported and unsupported input paths, field extraction, conflicting and missing values, pipeline stage handling, SHA-256 fingerprints, metadata and formatting analysis, embedded image placements, ELA recompression metrics and heatmap previews, palette transparency handling, evidence aggregation, risk-score weights and coverage confidence, optional AI reasoning, and privacy-safe AI request payloads.
 
 The extraction tests mock Tesseract so OCR preprocessing and dispatch behavior can be checked without installing the OCR engine. OCR integration on real documents still depends on a working Tesseract installation. Preprocessing converts OCR inputs to grayscale, expands contrast, and composites transparent pixels over white; the source file is not modified. The formatting, visual, and ELA tests use synthetic PDF and raster fixtures, not private user documents. ELA previews are bounded to 512 pixels per side; PDF ELA previews are generated for at most 20 embedded image resources, with analysis capped at 200 resources.
+
+## Dashboard checks
+
+The dashboard helper tests validate supported upload suffixes, safe rejection of unsupported file types, file-size formatting, and strict decoding of PNG ELA data URIs. The Streamlit interface itself is launched manually with `streamlit run app.py`; it uses the same `process_document` pipeline covered by the automated integration tests.
