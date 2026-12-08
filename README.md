@@ -131,7 +131,7 @@ The package is being migrated in stages. The dashboard entry point is `app.py`; 
 
 ## Getting started
 
-The migrated analysis modules use Python 3.9+ and the dependencies listed in `requirements.txt`. OCR additionally requires Tesseract to be installed separately.
+The migrated application uses Python 3.10+ and the dependencies listed in `requirements.txt`. OCR additionally requires Tesseract to be installed separately.
 
 ### 1. Clone the repository
 
