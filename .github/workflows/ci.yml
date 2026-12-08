@@ -31,7 +31,12 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest "pymupdf>=1.24.0" "pillow>=10.0.0" "pytesseract>=0.3.10"
+          python -m pip install pytest "pymupdf>=1.24.0" "pillow>=10.0.0" "pytesseract>=0.3.10" "streamlit>=1.35.0"
+
+      - name: Check dashboard syntax and Streamlit dependency
+        run: |
+          python -m compileall -q app.py veridoc
+          python -c "import streamlit; print(streamlit.__version__)"
 
       - name: Run test suite
         run: python -m pytest -q
