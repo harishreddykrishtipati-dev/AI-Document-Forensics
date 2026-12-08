@@ -1,0 +1,230 @@
+"""Streamlit dashboard for the VERIDOC document-forensics pipeline."""
+
+import json
+import os
+import tempfile
+from pathlib import Path
+
+import streamlit as st
+
+from veridoc.pipeline import process_document
+from veridoc.dashboard_utils import decode_png_data_uri, format_file_size, safe_upload_suffix
+
+
+st.set_page_config(
+    page_title="VERIDOC | Document Forensics",
+    page_icon="🔎",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown(
+    """
+    <style>
+      .block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1440px;}
+      .hero {padding: 1.5rem 1.7rem; border: 1px solid rgba(128,128,128,.25);
+             border-radius: 16px; margin-bottom: 1.2rem;}
+      .eyebrow {font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+                opacity: .7; font-weight: 700;}
+      .muted {opacity: .72; font-size: .92rem;}
+      div[data-testid="stMetric"] {border: 1px solid rgba(128,128,128,.22);
+        border-radius: 12px; padding: .85rem 1rem;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    """
+    <div class="hero">
+      <div class="eyebrow">Evidence-led document screening</div>
+      <h1 style="margin:.35rem 0">VERIDOC <span style="font-weight:400;opacity:.65">/ Forensics Workspace</span></h1>
+      <p class="muted" style="margin:0">Inspect document content, metadata, formatting, visual signals,
+      and integrity indicators in one review workflow.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.sidebar:
+    st.markdown("## Analysis workspace")
+    st.markdown("Upload one supported document to start a new analysis.")
+    st.markdown("---")
+    st.markdown("**Supported formats**")
+    st.write("PDF · PNG · JPG · JPEG")
+    st.markdown("**Analysis stages**")
+    st.write("Text & OCR · Consistency · Metadata · Formatting · Visuals · ELA · SHA-256")
+    st.caption("Optional Gemma review requires GEMINI_API_KEY in your local .env file.")
+    st.markdown("---")
+    st.caption("Screening aid only. Findings are not proof of tampering or authenticity.")
+
+uploaded_file = st.file_uploader(
+    "Choose a document",
+    type=["pdf", "png", "jpg", "jpeg"],
+    help="The file is processed temporarily for this analysis and is not saved as a case.",
+)
+
+if uploaded_file is not None:
+    st.caption(f"Selected: **{uploaded_file.name}** · {format_file_size(uploaded_file.size)}")
+
+    if st.button("Run forensic analysis", type="primary", use_container_width=True):
+        temp_path = None
+        try:
+            suffix = safe_upload_suffix(uploaded_file.name)
+            with tempfile.NamedTemporaryFile(
+                prefix="veridoc-upload-", suffix=suffix, delete=False
+            ) as temporary_file:
+                temporary_file.write(uploaded_file.getvalue())
+                temp_path = temporary_file.name
+
+            with st.spinner("Extracting content and running independent forensic checks…"):
+                result = process_document(temp_path)
+
+            if result.get("success"):
+                st.session_state["veridoc_result"] = result
+                st.session_state["veridoc_filename"] = uploaded_file.name
+                st.success("Analysis completed. Review the evidence below.")
+            else:
+                st.session_state.pop("veridoc_result", None)
+                st.error(f"{result.get('stage', 'Analysis').title()} failed: {result.get('error')}")
+        except Exception as error:
+            st.session_state.pop("veridoc_result", None)
+            st.error(f"Could not analyze this file: {error}")
+        finally:
+            if temp_path and os.path.exists(temp_path):
+                os.unlink(temp_path)
+
+result = st.session_state.get("veridoc_result")
+if result:
+    st.markdown("---")
+    st.subheader(f"Analysis results · {st.session_state.get('veridoc_filename', 'Document')}")
+
+    risk = result.get("risk_assessment") or {}
+    evidence = result.get("evidence") or {}
+    summary = evidence.get("summary") or {}
+    risk_level = str(risk.get("level", "unknown")).replace("_", " ").title()
+    score = risk.get("score", "—")
+
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("Screening score", f"{score}/100")
+    metric_cols[1].metric("Screening level", risk_level)
+    metric_cols[2].metric("Evidence items", summary.get("total_findings", 0))
+    metric_cols[3].metric("Analysis coverage", str(risk.get("confidence", "unknown")).title())
+
+    st.info(
+        "The score is a severity-weighted screening heuristic, not a probability of fraud. "
+        "A low score does not establish authenticity; review each observation in context."
+    )
+
+    overview_tab, evidence_tab, visual_tab, content_tab, technical_tab = st.tabs(
+        ["Overview", "Evidence register", "Visual analysis", "Extracted content", "Technical details"]
+    )
+
+    with overview_tab:
+        left, right = st.columns([1, 1])
+        with left:
+            st.markdown("#### Risk assessment")
+            st.write(f"**Level:** {risk_level} · **Score:** {score}/100")
+            st.write(f"**Coverage confidence:** {risk.get('confidence', 'unknown').title()}")
+            st.write(risk.get("interpretation", ""))
+            counts = risk.get("severity_counts") or {}
+            if counts:
+                st.markdown("**Findings by severity**")
+                st.json(counts, expanded=True)
+        with right:
+            st.markdown("#### Analysis status")
+            for stage, data in (result.get("forensics") or {}).items():
+                if stage == "review_note" or not isinstance(data, dict):
+                    continue
+                status = data.get("status", "available")
+                icon = "🟢" if status in {"complete", "not_applicable"} else "🟠" if status == "partial" else "🔴"
+                st.write(f"{icon} **{stage.replace('_', ' ').title()}** — {status.replace('_', ' ')}")
+
+        ai = result.get("ai_review") or {}
+        st.markdown("#### AI review")
+        if ai.get("status") == "complete":
+            st.write(ai.get("summary", ""))
+            if ai.get("observations"):
+                st.markdown("**Observations**")
+                for item in ai["observations"]:
+                    st.markdown(f"- {item}")
+            if ai.get("review_steps"):
+                st.markdown("**Suggested manual review**")
+                for item in ai["review_steps"]:
+                    st.markdown(f"- {item}")
+            if ai.get("limitations"):
+                st.caption("Limitations: " + " · ".join(ai["limitations"]))
+        elif ai.get("status") == "skipped":
+            st.caption("AI review was skipped. Configure GEMINI_API_KEY locally to enable it.")
+        else:
+            st.warning(f"AI review unavailable: {ai.get('error') or ai.get('status', 'unknown')}")
+
+    with evidence_tab:
+        findings = evidence.get("findings") or []
+        if findings:
+            for item in findings:
+                title = f"{item.get('severity', 'info').upper()} · {item.get('title', 'Observation')}"
+                with st.expander(title):
+                    st.write(item.get("description", ""))
+                    st.caption(f"Source: {item.get('source', 'unknown')} · Type: {item.get('type', 'unknown')}")
+                    if item.get("details"):
+                        st.json(item["details"], expanded=False)
+                    st.caption(item.get("interpretation", ""))
+        else:
+            st.success("No evidence-register findings were generated by the current rules.")
+        unavailable = evidence.get("unavailable_sources") or []
+        if unavailable:
+            st.markdown("**Unavailable analysis stages**")
+            for item in unavailable:
+                st.warning(f"{item.get('source', 'Stage')}: {item.get('reason', 'No details provided')}")
+
+    with visual_tab:
+        ela = (result.get("forensics") or {}).get("ela") or {}
+        st.markdown("#### Error Level Analysis")
+        st.caption("ELA differences are review clues only. Image content and normal recompression can create differences.")
+        images = ela.get("images") or []
+        if images:
+            for index, item in enumerate(images, start=1):
+                with st.expander(f"Image resource {index} · {item.get('source_format', 'unknown')} · {item.get('status', 'unknown')}", expanded=index == 1):
+                    if item.get("status") == "complete":
+                        cols = st.columns(3)
+                        cols[0].metric("Mean error", item.get("mean_error", "—"))
+                        cols[1].metric("95th percentile", item.get("p95_error", "—"))
+                        cols[2].metric("Pixels above threshold", f"{item.get('pixels_above_threshold_percent', '—')}%")
+                        preview = decode_png_data_uri(item.get("heatmap_preview"))
+                        if preview:
+                            st.image(preview, caption="ELA heatmap preview", use_container_width=True)
+                    else:
+                        st.caption(item.get("error", "ELA was not completed for this resource."))
+        else:
+            st.caption("No embedded raster image resources were available for ELA.")
+        st.markdown("#### Visual inspection")
+        visual = (result.get("forensics") or {}).get("visual") or {}
+        st.json(visual, expanded=False)
+
+    with content_tab:
+        st.markdown("#### Detected fields")
+        st.json((result.get("fields") or {}).get("all_detected", {}), expanded=True)
+        st.markdown("#### Extracted text")
+        extraction = result.get("extraction") or {}
+        st.caption(f"Method: {extraction.get('method', 'unknown')} · Pages: {extraction.get('page_count', 0)}")
+        st.text_area("Document text", value=extraction.get("text", ""), height=280, disabled=True)
+        with st.expander("Page-by-page extraction"):
+            for page in extraction.get("pages", []):
+                st.markdown(f"**Page {page.get('page', '?')} · {page.get('method', 'unknown')}**")
+                st.text(page.get("text", ""))
+
+    with technical_tab:
+        st.markdown("#### File fingerprint")
+        fingerprint = (result.get("forensics") or {}).get("fingerprint") or {}
+        st.code(fingerprint.get("value") or "Fingerprint unavailable", language="text")
+        st.caption(f"Algorithm: {fingerprint.get('algorithm', 'SHA-256')}")
+        st.markdown("#### Metadata")
+        st.json((result.get("forensics") or {}).get("metadata") or {}, expanded=False)
+        st.markdown("#### Formatting observations")
+        st.json((result.get("forensics") or {}).get("formatting") or {}, expanded=False)
+        st.markdown("#### Consistency checks")
+        st.json(result.get("consistency") or {}, expanded=False)
+
+st.markdown("---")
+st.caption("VERIDOC · Human-led review, evidence-first screening. Uploaded files are removed from the temporary processing path after analysis.")
