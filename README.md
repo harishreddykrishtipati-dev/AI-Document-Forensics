@@ -23,7 +23,7 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |
 | Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
-ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The dashboard, case history, and report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
+ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. A first Streamlit dashboard is now available for interactive document upload and result review. Local case history and downloadable report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
 
 ## Why this project exists
 
@@ -75,14 +75,17 @@ flowchart TD
 - Calculate an explainable severity-weighted screening score, with missing analysis coverage reported separately.
 - Optionally ask a configured Gemma-compatible model to explain minimized evidence summaries; original documents and extracted field values are not sent.
 
-### Planned migration areas
-The remaining migration work includes the Streamlit dashboard, local case history, and report generation. These components will be added after their code and tests are consolidated and verified.
+### Dashboard
+A Streamlit interface is available in `app.py`. It accepts PDF, PNG, JPG, and JPEG files, runs the existing analysis pipeline, and presents risk, evidence, ELA, extracted content, and technical details in separate views. Uploaded files are written to a temporary processing path and removed after analysis; this first dashboard does not persist cases or reports. See [Dashboard setup and usage](docs/DASHBOARD.md).
+
+### Remaining migration areas
+Local case history and downloadable report generation are the next application milestones.
 
 ## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
-| Application UI (planned migration) | Python, Streamlit |
+| Application UI | Python, Streamlit |
 | PDF processing | PyMuPDF, pdfplumber |
 | Image and OCR processing | Pillow, OpenCV, Tesseract, pytesseract |
 | Analysis | Python standard library, PyMuPDF, Pillow |
@@ -124,7 +127,7 @@ The code is organized as one cohesive application rather than separate team-memb
 └── README.md
 ```
 
-The package is being migrated in stages. The dashboard, persistence, and report-generation components are not yet present.
+The package is being migrated in stages. The dashboard entry point is `app.py`; local persistence and report generation are still planned.
 
 ## Getting started
 
@@ -172,9 +175,13 @@ tesseract --version
 python -m pytest -q
 ```
 
-### 6. Application entry point
+### 6. Launch the dashboard
 
-The personal repository currently provides the reusable analysis pipeline and tests. The full Streamlit dashboard entry point has not yet been migrated, so `streamlit run app.py` is not available in this repository snapshot.
+```bash
+streamlit run app.py
+```
+
+The dashboard opens in your browser. Tesseract must be installed separately for OCR. To enable optional hosted Gemma review, copy `.env.example` to `.env` and set `GEMINI_API_KEY`; never commit `.env` or paste the key into source code. See [Dashboard setup and usage](docs/DASHBOARD.md).
 
 ## Team and contributions
 
@@ -214,8 +221,8 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Establish one unified `veridoc/` package for the Document Intelligence layer.
 - [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
 - [x] Consolidate deterministic evidence aggregation.
-- [ ] Consolidate AI reasoning and risk assessment.
-- [ ] Consolidate dashboard, report generation, and persistence.
+- [x] Consolidate AI reasoning and risk assessment.
+- [x] Add the first Streamlit dashboard for upload and result review.\n- [ ] Add local case history and report generation.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
 - [ ] Run the complete test suite in the target development environment and verify the final application entry point.
