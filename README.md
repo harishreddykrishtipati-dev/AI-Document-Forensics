@@ -23,7 +23,7 @@ VERIDOC is an AI-assisted document-forensics project designed to help reviewers 
 | AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |
 | Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
-ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. A first Streamlit dashboard is now available for interactive document upload and result review. Local case history and downloadable report generation remain in the migration plan. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
+ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The Streamlit dashboard supports interactive document upload, result review, and local SQLite case history. Original uploads are temporary; structured analysis results are stored locally. Downloadable report generation remains in the migration plan. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
 
 ## Why this project exists
 
@@ -76,7 +76,7 @@ flowchart TD
 - Optionally ask a configured Gemma-compatible model to explain minimized evidence summaries; original documents and extracted field values are not sent.
 
 ### Dashboard
-A Streamlit interface is available in `app.py`. It accepts PDF, PNG, JPG, and JPEG files, runs the existing analysis pipeline, and presents risk, evidence, ELA, extracted content, and technical details in separate views. Uploaded files are written to a temporary processing path and removed after analysis; this first dashboard does not persist cases or reports. See [Dashboard setup and usage](docs/DASHBOARD.md).
+A Streamlit interface is available in `app.py`. It accepts PDF, PNG, JPG, and JPEG files, runs the existing analysis pipeline, and presents risk, evidence, ELA, extracted content, and technical details in separate views. Original uploads are removed after processing. Successful analysis results are saved to a local SQLite database and can be reopened or deleted from the sidebar. See [Dashboard setup and usage](docs/DASHBOARD.md).
 
 ### Remaining migration areas
 Local case history and downloadable report generation are the next application milestones.
@@ -127,7 +127,7 @@ The code is organized as one cohesive application rather than separate team-memb
 └── README.md
 ```
 
-The package is being migrated in stages. The dashboard entry point is `app.py`; local persistence and report generation are still planned.
+The package is being migrated in stages. The dashboard entry point is `app.py`; local SQLite persistence is implemented, while downloadable report generation remains planned.
 
 ## Getting started
 
@@ -222,7 +222,7 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
 - [x] Consolidate deterministic evidence aggregation.
 - [x] Consolidate AI reasoning and risk assessment.
-- [x] Add the first Streamlit dashboard for upload and result review.\n- [ ] Add local case history and report generation.
+- [x] Add the first Streamlit dashboard for upload and result review.\n- [x] Add local SQLite case history with reopen and delete controls.\n- [ ] Add downloadable report generation.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
 - [ ] Run the complete test suite in the target development environment and verify the final application entry point.
