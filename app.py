@@ -121,6 +121,9 @@ if uploaded_file is not None:
     st.caption(f"Selected: **{uploaded_file.name}** · {format_file_size(uploaded_file.size)}")
 
     if st.button("Run forensic analysis", type="primary", use_container_width=True):
+        st.session_state.pop("veridoc_result", None)
+        st.session_state.pop("veridoc_filename", None)
+        st.session_state.pop("veridoc_case_id", None)
         temp_path = None
         try:
             suffix = safe_upload_suffix(uploaded_file.name)
