@@ -35,10 +35,6 @@ To enable AI review, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. The
 
 A successful analysis is automatically saved. Use **Previous analyses** in the sidebar to reopen a result or **Delete saved case** to remove it from the local database. The default database is created automatically at `data/veridoc_cases.sqlite3`. You can override its location with the `VERIDOC_DB_PATH` environment variable. Back up the database only to a private location; it may contain extracted personal information from documents.
 
-## Local case history
-
-A successful analysis is automatically saved. Use **Previous analyses** in the sidebar to reopen a result or **Delete saved case** to remove it from the local database. The default database is created automatically at `data/veridoc_cases.sqlite3`. You can override its location with the `VERIDOC_DB_PATH` environment variable. Back up the database only to a private location; it may contain extracted personal information from documents.
-
 ## Current limitations
 
 - One document is analyzed per run.
