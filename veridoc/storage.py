@@ -37,7 +37,7 @@ def _database_path(db_path: str | os.PathLike[str] | None = None) -> str:
         "VERIDOC_DB_PATH", DEFAULT_DATABASE_PATH
     )
     if value == ":memory:":
-        return value
+        raise ValueError("Use a file-backed SQLite path for persistent case history.")
     path = Path(value).expanduser()
     path.parent.mkdir(parents=True, exist_ok=True)
     return str(path)
