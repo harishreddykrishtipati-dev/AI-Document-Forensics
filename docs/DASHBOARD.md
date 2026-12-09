@@ -31,7 +31,7 @@ To enable AI review, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. The
 6. Inspect detected fields and extracted text in Extracted content.
 7. Review the SHA-256 fingerprint, metadata, formatting, and consistency output in Technical details.
 
-## Current limitations
+## Local case history\n\nA successful analysis is automatically saved. Use **Previous analyses** in the sidebar to reopen a result or **Delete saved case** to remove it from the local database. The default database is created automatically at `data/veridoc_cases.sqlite3`. You can override its location with the `VERIDOC_DB_PATH` environment variable. Back up the database only to a private location; it may contain extracted personal information from documents.\n\n## Current limitations
 
 - One document is analyzed per run.
 - The uploaded file is written to a temporary file because the current pipeline accepts file paths; the dashboard deletes it after processing, including when an error occurs.
