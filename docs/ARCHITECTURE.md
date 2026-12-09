@@ -42,9 +42,11 @@ flowchart TD
 | `veridoc/analysis/forensics.py` | Run independent analysis stages and preserve stage-specific errors | Implemented |
 | `veridoc/analysis/evidence.py` | Normalize consistency and formatting observations into a deterministic evidence register; report unavailable stages separately | Implemented |
 | `veridoc/risk.py` | Calculate a severity-weighted screening score with explicit factors and coverage confidence | Implemented |
-| `veridoc/ai/reasoning.py` | Optional Gemma 4-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |\n| `veridoc/dashboard_utils.py` | Validate upload suffixes, format file sizes, and safely decode ELA preview data | Implemented |\n| `app.py` | Streamlit upload workflow and tabbed review of pipeline results | Implemented; no persistence yet |
+| `veridoc/ai/reasoning.py` | Optional Gemma 4-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |
+| `veridoc/storage.py` | Store, list, reopen, and delete structured analysis cases in local SQLite | Implemented |
+| `veridoc/dashboard_utils.py` | Validate upload suffixes, format file sizes, and safely decode ELA preview data | Implemented |
+| `app.py` | Streamlit upload workflow, tabbed review, and local case-history controls | Implemented |
 | `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
-| `veridoc/storage/` | SQLite case history and persistence | Planned |
 | `veridoc/ui/` | Future reusable Streamlit interface components | Planned |
 
 ## Evidence model
@@ -59,7 +61,11 @@ flowchart TD
 
 The platform distinguishes an observation from an interpretation. An unusual font, missing metadata, OCR mismatch, or embedded image should be recorded with context and possible benign explanations. No single signal should be treated as conclusive proof of tampering. Current formatting cues are intentionally conservative and require human review.
 
-## Dashboard request flow\n\n`app.py` accepts one supported upload, writes its bytes to a uniquely named temporary file, calls `process_document`, and removes the temporary file in a `finally` block. The result is kept in the active Streamlit session for review; it is not written to a database. The UI separates the overview, evidence register, ELA/visual observations, extracted text, and technical metadata. ELA preview data URIs are decoded only when they use the expected PNG base64 prefix.\n\n## Data and privacy boundaries
+## Dashboard and case-history flow
+
+`app.py` accepts one supported upload, writes its bytes to a uniquely named temporary file, calls `process_document`, and removes the temporary file in a `finally` block. Successful structured results are persisted by `veridoc/storage.py` to `data/veridoc_cases.sqlite3` by default (configurable with `VERIDOC_DB_PATH`). The sidebar lists recent case summaries and supports reopening or deleting a selected case. The database stores JSON analysis results, including extracted text and findings, but never the original uploaded file bytes. The UI separates the overview, evidence register, ELA/visual observations, extracted text, and technical metadata. ELA preview data URIs are decoded only when they use the expected PNG base64 prefix.
+
+## Data and privacy boundaries
 
 - Uploaded documents are input data and must not be committed to the public repository.
 - Local SQLite files and generated reports are runtime artifacts, not source code.
