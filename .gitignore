@@ -40,3 +40,6 @@ test_documents/*
 # Archives and nested repositories
 *.zip
 .git/
+
+# Local VERIDOC case database
+data/
