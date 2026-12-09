@@ -7,6 +7,7 @@ import streamlit as st
 
 from veridoc.pipeline import process_document
 from veridoc.dashboard_utils import decode_png_data_uri, format_file_size, safe_upload_suffix
+from veridoc.storage import delete_case, get_case, list_cases, save_case
 
 
 st.set_page_config(
@@ -55,11 +56,65 @@ with st.sidebar:
     st.caption("Optional Gemma review requires GEMINI_API_KEY in your local .env file.")
     st.markdown("---")
     st.caption("Screening aid only. Findings are not proof of tampering or authenticity.")
+    st.markdown("---")
+    st.markdown("### Saved case history")
+    try:
+        saved_cases = list_cases(limit=100)
+    except Exception as error:
+        saved_cases = []
+        st.error(f"Could not load local case history: {error}")
+
+    if saved_cases:
+        case_lookup = {case["case_id"]: case for case in saved_cases}
+        selected_case_id = st.selectbox(
+            "Previous analyses",
+            options=[""] + [case["case_id"] for case in saved_cases],
+            format_func=lambda case_id: (
+                "Select a saved case"
+                if not case_id
+                else (
+                    f'{case_lookup[case_id]["filename"]} · '
+                    f'{case_lookup[case_id]["created_at"][:16]} · '
+                    f'{case_lookup[case_id]["risk_level"]}'
+                )
+            ),
+            key="veridoc_history_selection",
+        )
+        if selected_case_id:
+            if st.button("Open saved case", use_container_width=True):
+                try:
+                    saved_case = get_case(selected_case_id)
+                    if saved_case is None:
+                        st.warning("That case no longer exists.")
+                    else:
+                        st.session_state["veridoc_result"] = saved_case["result"]
+                        st.session_state["veridoc_filename"] = saved_case["filename"]
+                        st.session_state["veridoc_case_id"] = saved_case["case_id"]
+                        st.rerun()
+                except Exception as error:
+                    st.error(f"Could not open saved case: {error}")
+            if st.button("Delete saved case", use_container_width=True):
+                try:
+                    deleted = delete_case(selected_case_id)
+                    if deleted:
+                        if st.session_state.get("veridoc_case_id") == selected_case_id:
+                            st.session_state.pop("veridoc_result", None)
+                            st.session_state.pop("veridoc_filename", None)
+                            st.session_state.pop("veridoc_case_id", None)
+                        st.success("Saved case deleted.")
+                        st.rerun()
+                    else:
+                        st.info("The selected case was already deleted.")
+                except Exception as error:
+                    st.error(f"Could not delete saved case: {error}")
+    else:
+        st.caption("No saved cases yet. Completed analyses will appear here.")
+    st.caption(f"{len(saved_cases)} saved case(s) · Stored locally in SQLite.")
 
 uploaded_file = st.file_uploader(
     "Choose a document",
     type=["pdf", "png", "jpg", "jpeg"],
-    help="The file is processed temporarily for this analysis and is not saved as a case.",
+    help="The original file is processed temporarily and is not stored. The analysis result is saved locally in SQLite.",
 )
 
 if uploaded_file is not None:
@@ -81,7 +136,18 @@ if uploaded_file is not None:
             if result.get("success"):
                 st.session_state["veridoc_result"] = result
                 st.session_state["veridoc_filename"] = uploaded_file.name
-                st.success("Analysis completed. Review the evidence below.")
+                try:
+                    saved_case = save_case(result)
+                    st.session_state["veridoc_case_id"] = saved_case["case_id"]
+                    st.success(
+                        f"Analysis completed and saved to local case history "
+                        f"(case {saved_case['case_id'][:8]})."
+                    )
+                except Exception as storage_error:
+                    st.warning(
+                        "Analysis completed, but the case could not be saved to local history: "
+                        f"{storage_error}"
+                    )
             else:
                 st.session_state.pop("veridoc_result", None)
                 st.error(f"{result.get('stage', 'Analysis').title()} failed: {result.get('error')}")
@@ -96,6 +162,9 @@ result = st.session_state.get("veridoc_result")
 if result:
     st.markdown("---")
     st.subheader(f"Analysis results · {st.session_state.get('veridoc_filename', 'Document')}")
+    case_id = st.session_state.get("veridoc_case_id")
+    if case_id:
+        st.caption(f"Saved locally · Case ID: {case_id}")
 
     risk = result.get("risk_assessment") or {}
     evidence = result.get("evidence") or {}
@@ -225,4 +294,4 @@ if result:
         st.json(result.get("consistency") or {}, expanded=False)
 
 st.markdown("---")
-st.caption("VERIDOC · Human-led review, evidence-first screening. Uploaded files are removed from the temporary processing path after analysis.")
+st.caption("VERIDOC · Human-led review, evidence-first screening. Original uploads are removed from temporary processing; structured analysis results are stored in your local SQLite case history.")
