@@ -109,6 +109,7 @@ The code is organized as one cohesive application rather than separate team-memb
 │   ├── consistency.py
 │   ├── pipeline.py
 │   ├── risk.py
+│   ├── storage.py
 │   ├── ai/
 │   │   └── reasoning.py
 │   └── analysis/
@@ -119,6 +120,7 @@ The code is organized as one cohesive application rather than separate team-memb
 │       ├── ela.py
 │       ├── evidence.py
 │       └── forensics.py
+├── app.py
 ├── tests/
 ├── docs/
 ├── requirements.txt
@@ -222,7 +224,9 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Consolidate SHA-256 fingerprinting, PDF formatting inspection, metadata extraction, and visual inspection.
 - [x] Consolidate deterministic evidence aggregation.
 - [x] Consolidate AI reasoning and risk assessment.
-- [x] Add the first Streamlit dashboard for upload and result review.\n- [x] Add local SQLite case history with reopen and delete controls.\n- [ ] Add downloadable report generation.
+- [x] Add the first Streamlit dashboard for upload and result review.
+- [x] Add local SQLite case history with reopen and delete controls.
+- [ ] Add downloadable report generation.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
 - [ ] Run the complete test suite in the target development environment and verify the final application entry point.
