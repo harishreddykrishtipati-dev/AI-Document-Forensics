@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-import fitz
+import pymupdf as fitz
 import pytest
 
 from veridoc.report import build_pdf_report, report_download_name
