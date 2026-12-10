@@ -259,7 +259,7 @@ def build_pdf_report(
         if values:
             story.append(_paragraph(label, styles["body"]))
             for value in values:
-                story.append(_paragraph(f"• {value}", styles["small"]))
+                story.append(_paragraph(f"- {value}", styles["small"]))
 
     story += [
         Paragraph("Interpretation and limitations", styles["section"]),
