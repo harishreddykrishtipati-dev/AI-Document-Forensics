@@ -30,6 +30,7 @@ To enable AI review, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. The
 5. Review ELA previews in Visual analysis. Differences are not proof of manipulation.
 6. Inspect detected fields and extracted text in Extracted content.
 7. Review the SHA-256 fingerprint, metadata, formatting, and consistency output in Technical details.
+8. Select **Download PDF forensic report** to export a summary of the assessment and evidence register.
 
 ## Local case history
 
@@ -43,7 +44,7 @@ A successful analysis is automatically saved. Use **Previous analyses** in the s
 - The sidebar lists the 100 most recent cases and supports reopening or deleting a case.
 - The database contains structured analysis JSON, including extracted text, ELA previews, and findings. Treat it as sensitive local data; the directory is ignored by Git. Original uploaded file bytes are not stored.
 - Case history is local to the machine, not a multi-user or cloud database.
-- Downloadable PDF report generation is not implemented yet.
+- PDF reports include the screening assessment, evidence register, coverage, and limitations; extracted document text and original file bytes are excluded. Finding details may still contain document-derived values, so protect downloaded reports.
 - OCR quality depends on the source scan and a working Tesseract installation.
 - AI review is optional and sends only minimized evidence summaries to the configured Google GenAI model, not the uploaded document or extracted text.
 - The score is a heuristic for triage, not a calibrated probability or authenticity verdict.
