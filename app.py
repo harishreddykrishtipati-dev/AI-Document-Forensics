@@ -8,6 +8,7 @@ import streamlit as st
 from veridoc.pipeline import process_document
 from veridoc.dashboard_utils import decode_png_data_uri, format_file_size, safe_upload_suffix
 from veridoc.storage import delete_case, get_case, list_cases, save_case
+from veridoc.report import build_pdf_report, report_download_name
 
 
 st.set_page_config(
@@ -168,6 +169,20 @@ if result:
     case_id = st.session_state.get("veridoc_case_id")
     if case_id:
         st.caption(f"Saved locally · Case ID: {case_id}")
+
+    try:
+        report_bytes = build_pdf_report(result)
+        st.download_button(
+            "Download PDF forensic report",
+            data=report_bytes,
+            file_name=report_download_name(
+                st.session_state.get("veridoc_filename", "document")
+            ),
+            mime="application/pdf",
+            use_container_width=True,
+        )
+    except Exception as report_error:
+        st.warning(f"Could not generate the PDF report: {report_error}")
 
     risk = result.get("risk_assessment") or {}
     evidence = result.get("evidence") or {}
