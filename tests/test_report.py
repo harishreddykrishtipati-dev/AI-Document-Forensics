@@ -109,3 +109,23 @@ def test_download_name_is_safe_and_bounded():
     assert name.startswith("VERIDOC_my_private_certificate.pdf_report.pdf")
     assert "/" not in name
     assert "\\\\" not in name
+
+
+
+def test_report_handles_empty_evidence_register():
+    result = sample_result()
+    result["evidence"]["findings"] = []
+    result["evidence"]["unavailable_sources"] = []
+
+    pdf_bytes = build_pdf_report(result)
+    with fitz.open(stream=pdf_bytes, filetype="pdf") as document:
+        text = "\n".join(page.get_text() for page in document)
+
+    assert "No evidence-register findings were generated" in text
+    assert "Interpretation and limitations" in text
+
+
+def test_report_download_name_handles_empty_and_long_names():
+    assert report_download_name("") == "VERIDOC_document_report.pdf"
+    long_name = report_download_name("x" * 200 + ".pdf")
+    assert len(long_name) <= len("VERIDOC__report.pdf") + 80
