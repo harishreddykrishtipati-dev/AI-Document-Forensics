@@ -44,9 +44,10 @@ flowchart TD
 | `veridoc/risk.py` | Calculate a severity-weighted screening score with explicit factors and coverage confidence | Implemented |
 | `veridoc/ai/reasoning.py` | Optional Gemma 4-compatible interpretation through the Google GenAI API using minimized evidence summaries | Implemented; requires API key |
 | `veridoc/storage.py` | Store, list, reopen, and delete structured analysis cases in local SQLite | Implemented |
+| `veridoc/report.py` | Generate in-memory PDF reports from successful results; omit full extracted text and source bytes | Implemented |
 | `veridoc/dashboard_utils.py` | Validate upload suffixes, format file sizes, and safely decode ELA preview data | Implemented |
-| `app.py` | Streamlit upload workflow, tabbed review, and local case-history controls | Implemented |
-| `veridoc/reports/` | PDF, Markdown, and JSON report generation | Planned |
+| `app.py` | Streamlit upload workflow, tabbed review, local case-history controls, and PDF download | Implemented |
+| Additional report formats | Markdown and JSON exports | Future extension |
 | `veridoc/ui/` | Future reusable Streamlit interface components | Planned |
 
 ## Evidence model
@@ -63,12 +64,14 @@ The platform distinguishes an observation from an interpretation. An unusual fon
 
 ## Dashboard and case-history flow
 
-`app.py` accepts one supported upload, writes its bytes to a uniquely named temporary file, calls `process_document`, and removes the temporary file in a `finally` block. Successful structured results are persisted by `veridoc/storage.py` to `data/veridoc_cases.sqlite3` by default (configurable with `VERIDOC_DB_PATH`). The sidebar lists recent case summaries and supports reopening or deleting a selected case. The database stores JSON analysis results, including extracted text and findings, but never the original uploaded file bytes. The UI separates the overview, evidence register, ELA/visual observations, extracted text, and technical metadata. ELA preview data URIs are decoded only when they use the expected PNG base64 prefix.
+`app.py` accepts one supported upload, writes its bytes to a uniquely named temporary file, calls `process_document`, and removes the temporary file in a `finally` block. Successful structured results are persisted by `veridoc/storage.py` to `data/veridoc_cases.sqlite3` by default (configurable with `VERIDOC_DB_PATH`). The sidebar lists recent case summaries and supports reopening or deleting a selected case. The database stores JSON analysis results, including extracted text and findings, but never the original uploaded file bytes. The UI separates the overview, evidence register, ELA/visual observations, extracted text, and technical metadata. ELA preview data URIs are decoded only when they use the expected PNG base64 prefix. `veridoc/report.py` builds a downloadable PDF in memory from the completed result, including the risk summary, evidence register, analysis coverage, optional AI notes, and limitations. It deliberately excludes full extracted text and original file bytes; finding details may still contain document-derived values and must be protected.
 
 ## Data and privacy boundaries
 
 - Uploaded documents are input data and must not be committed to the public repository.
 - Local SQLite files and generated reports are runtime artifacts, not source code.
+- PDF reports are generated in memory and downloaded on demand; they are not automatically persisted in case history.
+- Reports omit full extracted text, but evidence descriptions and finding details can still contain document-derived values.
 - API keys belong in environment variables and must never be committed.
 - Test fixtures must be synthetic, sanitized, or explicitly approved for publication.
 - Image EXIF GPS values are not collected by the current metadata module.
