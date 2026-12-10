@@ -124,7 +124,9 @@ def build_pdf_report(
 
     risk = result.get("risk_assessment") or {}
     evidence = result.get("evidence") or {}
-    findings = evidence.get("findings") or []
+    if not isinstance(evidence, dict):
+        raise ValueError("Evidence register must be a dictionary.")
+    findings = evidence.get("findings", [])
     if not isinstance(findings, list):
         raise ValueError("Evidence findings must be a list.")
 
