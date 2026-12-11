@@ -276,7 +276,7 @@ if result:
                         cols[0].metric("Mean error", item.get("mean_error", "—"))
                         cols[1].metric("95th percentile", item.get("p95_error", "—"))
                         cols[2].metric("Pixels above threshold", f"{item.get('pixels_above_threshold_percent', '—')}%")
-                        preview = decode_png_data_uri(item.get("heatmap_preview"))
+                        preview = decode_png_data_uri(item.get("preview_data_uri"))
                         if preview:
                             st.image(preview, caption="ELA heatmap preview", use_container_width=True)
                     else:
