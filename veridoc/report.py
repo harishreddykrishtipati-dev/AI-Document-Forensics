@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import re
 from datetime import datetime, timezone
@@ -15,6 +17,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image as ReportImage,
     HRFlowable,
     KeepTogether,
     Paragraph,
@@ -23,6 +26,7 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+from PIL import Image as PILImage
 
 
 DISCLAIMER = (
@@ -103,6 +107,103 @@ def _draw_page(canvas: Any, document: Any) -> None:
     canvas.drawString(18 * mm, 10 * mm, "VERIDOC · Evidence-led document screening")
     canvas.drawRightString(width - 18 * mm, 10 * mm, f"Page {document.page}")
     canvas.restoreState()
+
+
+
+_MAX_REPORT_PREVIEWS = 4
+_MAX_PREVIEW_BYTES = 2 * 1024 * 1024
+
+
+def _ela_preview(value: Any) -> tuple[bytes, int, int] | None:
+    """Validate a bounded PNG data URI before embedding it in the PDF."""
+    prefix = "data:image/png;base64,"
+    if not isinstance(value, str) or not value.startswith(prefix):
+        return None
+    encoded = value[len(prefix):]
+    if len(encoded) > ((_MAX_PREVIEW_BYTES + 2) // 3) * 4 + 4:
+        return None
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > _MAX_PREVIEW_BYTES or not raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            return None
+        with PILImage.open(BytesIO(raw)) as preview:
+            preview.verify()
+        with PILImage.open(BytesIO(raw)) as preview:
+            width, height = preview.size
+        if width < 1 or height < 1 or width > 2048 or height > 2048:
+            return None
+        return raw, width, height
+    except (binascii.Error, OSError, ValueError):
+        return None
+
+
+def _append_ela_section(story: list[Any], result: dict[str, Any], styles: dict[str, ParagraphStyle]) -> None:
+    """Add ELA metrics and bounded heatmap previews when the pipeline provides them."""
+    ela = (result.get("forensics") or {}).get("ela") or {}
+    images = ela.get("images") or []
+    story.append(Paragraph("Visual evidence · Error Level Analysis", styles["section"]))
+    story.append(_paragraph(
+        f"ELA status: {ela.get('status', 'not available')} · "
+        f"Image resources analyzed: {ela.get('image_count', len(images))}",
+        styles["body"],
+    ))
+    if not images:
+        story.append(_paragraph(
+            ela.get("review_note") or "No ELA image resources were available for review.",
+            styles["small"],
+        ))
+        return
+
+    embedded = 0
+    omitted = 0
+    for index, item in enumerate(images[:_MAX_REPORT_PREVIEWS], start=1):
+        if not isinstance(item, dict):
+            omitted += 1
+            continue
+        story.append(_paragraph(
+            f"Image {item.get('image_index', index)} · "
+            f"Page {item.get('first_page', 'N/A')} · "
+            f"{item.get('source_format') or 'unknown format'} · "
+            f"{item.get('width', 'N/A')} × {item.get('height', 'N/A')} px",
+            styles["body"],
+        ))
+        metrics = (
+            f"Mean error: {item.get('mean_error', 'N/A')} · "
+            f"95th percentile: {item.get('p95_error', 'N/A')} · "
+            f"Pixels above threshold: {item.get('pixels_above_threshold_percent', 'N/A')}%"
+        )
+        story.append(_paragraph(metrics, styles["small"]))
+        if item.get("status") != "complete":
+            story.append(_paragraph(item.get("error") or "ELA metrics unavailable for this image.", styles["small"]))
+            continue
+        preview = _ela_preview(item.get("preview_data_uri"))
+        if preview is None:
+            omitted += 1
+            story.append(_paragraph("Heatmap preview unavailable or rejected by report safety limits.", styles["small"]))
+            continue
+        raw, width, height = preview
+        max_width, max_height = 105 * mm, 62 * mm
+        scale = min(max_width / width, max_height / height, 1.0)
+        story.append(ReportImage(
+            BytesIO(raw), width=width * scale, height=height * scale,
+            hAlign="LEFT",
+        ))
+        embedded += 1
+
+    if len(images) > _MAX_REPORT_PREVIEWS:
+        omitted += len(images) - _MAX_REPORT_PREVIEWS
+    if omitted:
+        story.append(_paragraph(
+            f"{omitted} preview(s) omitted because they were invalid, unavailable, or beyond the {_MAX_REPORT_PREVIEWS}-image report limit.",
+            styles["small"],
+        ))
+    story.append(_paragraph(
+        ela.get("review_note") or (
+            "ELA highlights recompression differences in extracted image resources. "
+            "It does not assess the full rendered page and is not proof of manipulation."
+        ),
+        styles["disclaimer"],
+    ))
 
 
 def build_pdf_report(
@@ -262,6 +363,8 @@ def build_pdf_report(
             story.append(_paragraph(label, styles["body"]))
             for value in values:
                 story.append(_paragraph(f"- {value}", styles["small"]))
+
+    _append_ela_section(story, result, styles)
 
     story += [
         Paragraph("Interpretation and limitations", styles["section"]),
