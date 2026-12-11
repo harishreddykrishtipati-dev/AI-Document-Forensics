@@ -168,9 +168,12 @@ def test_pipeline_result_with_embedded_image_produces_pdf_with_ela_preview(tmp_p
         text = "\n".join(page.get_text() for page in report)
         embedded_report_images = sum(len(page.get_images(full=True)) for page in report)
 
+    assert "Visual inspection" in text
+    assert "Embedded image placements" in text
     assert "Visual evidence" in text
     assert "Error Level Analysis" in text
     assert "Mean error" in text
+    assert "Page 1" in text
     assert embedded_report_images >= 1
 
 
