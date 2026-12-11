@@ -133,7 +133,7 @@ def _ela_preview(value: Any) -> tuple[bytes, int, int] | None:
         if width < 1 or height < 1 or width > 2048 or height > 2048:
             return None
         return raw, width, height
-    except (binascii.Error, OSError, ValueError):
+    except (binascii.Error, OSError, ValueError, PILImage.DecompressionBombError):
         return None
 
 
@@ -204,6 +204,68 @@ def _append_ela_section(story: list[Any], result: dict[str, Any], styles: dict[s
         ),
         styles["disclaimer"],
     ))
+
+
+_MAX_VISUAL_PLACEMENTS = 10
+
+
+def _append_visual_section(story: list[Any], result: dict[str, Any], styles: dict[str, ParagraphStyle]) -> None:
+    """Summarize observed embedded-image placements without assigning authenticity."""
+    visual = (result.get("forensics") or {}).get("visual") or {}
+    images = visual.get("images") or []
+    story.append(Paragraph("Visual inspection · Embedded image placements", styles["section"]))
+    story.append(_paragraph(
+        f"Inspection status: {visual.get('status', 'not available')} · "
+        f"Image placements observed: {visual.get('image_count', len(images))}",
+        styles["body"],
+    ))
+    if images:
+        rows = [[
+            _paragraph("Page", styles["table"]),
+            _paragraph("Pixels", styles["table"]),
+            _paragraph("Page area", styles["table"]),
+            _paragraph("Bounding box", styles["table"]),
+        ]]
+        for item in images[:_MAX_VISUAL_PLACEMENTS]:
+            if not isinstance(item, dict):
+                continue
+            dimensions = (
+                f"{item.get('pixel_width', 'N/A')} × "
+                f"{item.get('pixel_height', 'N/A')}"
+            )
+            bbox = item.get("bbox")
+            bbox_text = ", ".join(str(value) for value in bbox) if isinstance(bbox, list) else "N/A"
+            ratio = item.get("page_area_ratio")
+            rows.append([
+                _paragraph(item.get("page", "N/A"), styles["table"]),
+                _paragraph(dimensions, styles["table"]),
+                _paragraph(f"{ratio * 100:.2f}%" if isinstance(ratio, (int, float)) else "N/A", styles["table"]),
+                _paragraph(bbox_text, styles["table"]),
+            ])
+        if len(rows) > 1:
+            table = Table(rows, colWidths=[18 * mm, 36 * mm, 32 * mm, 87 * mm], repeatRows=1)
+            table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#cbd5e1")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            story.append(table)
+        if len(images) > _MAX_VISUAL_PLACEMENTS:
+            story.append(_paragraph(
+                f"{len(images) - _MAX_VISUAL_PLACEMENTS} additional placement(s) omitted from this summary.",
+                styles["small"],
+            ))
+    else:
+        story.append(_paragraph(
+            visual.get("note") or "No embedded image placements were reported.",
+            styles["small"],
+        ))
+    if visual.get("note"):
+        story.append(_paragraph(visual["note"], styles["disclaimer"]))
 
 
 def build_pdf_report(
@@ -364,6 +426,7 @@ def build_pdf_report(
             for value in values:
                 story.append(_paragraph(f"- {value}", styles["small"]))
 
+    _append_visual_section(story, result, styles)
     _append_ela_section(story, result, styles)
 
     story += [
