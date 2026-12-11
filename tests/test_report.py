@@ -201,6 +201,14 @@ def test_report_rejects_invalid_ela_preview_without_failing_export():
     assert "ELA is not proof of manipulation." in text
 
 
+
+def _unique_preview(index):
+    image = Image.new("RGB", (24, 16), (index * 30, index * 10, index * 5))
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
 def test_report_limits_number_of_embedded_ela_previews():
     result = sample_result()
     image = Image.new("RGB", (24, 16), "white")
@@ -215,7 +223,7 @@ def test_report_limits_number_of_embedded_ela_previews():
             {
                 "image_index": index,
                 "status": "complete",
-                "preview_data_uri": data_uri,
+                "preview_data_uri": "data:image/png;base64," + base64.b64encode(_unique_preview(index)).decode("ascii"),
                 "width": 24,
                 "height": 16,
                 "source_format": "PNG",
