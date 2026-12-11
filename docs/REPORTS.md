@@ -6,12 +6,13 @@
 2. Select **Download PDF forensic report** beneath the analysis heading.
 3. Save the generated PDF to a private location appropriate for the document's sensitivity.
 
-The report contains the source filename and file type, report generation time, SHA-256 fingerprint when available, screening score and level, coverage confidence, severity breakdown, evidence findings, analysis-stage status, unavailable checks, optional AI-review notes, and interpretation limitations. When ELA previews are available, it also embeds up to four bounded heatmaps with image dimensions and recompression metrics.
+The report contains the source filename and file type, report generation time, SHA-256 fingerprint when available, screening score and level, coverage confidence, severity breakdown, evidence findings, analysis-stage status, unavailable checks, optional AI-review notes, and interpretation limitations. When visual inspection data is available, it summarizes embedded image placements with page number, pixel dimensions, page-area ratio, and bounding box. When ELA previews are available, it also embeds up to four bounded heatmaps with image dimensions and recompression metrics.
 
 ## Data handling
 
 - The PDF does not include extracted document text or original uploaded file bytes.
 - Evidence descriptions and finding details are included because they explain the observations being reported. These may contain document-derived values; protect the report accordingly.
+- Image placement rows are descriptive observations, not evidence that an image was altered.
 - ELA heatmaps are generated from extracted image resources, not the full rendered PDF page. They show recompression differences and are not proof of manipulation.
 - At most four validated PNG previews are embedded per report; invalid, oversized, or additional previews are omitted.
 - The source filename and SHA-256 fingerprint may identify a particular document.
