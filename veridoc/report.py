@@ -124,7 +124,7 @@ def _ela_preview(value: Any) -> tuple[bytes, int, int] | None:
         return None
     try:
         raw = base64.b64decode(encoded, validate=True)
-        if len(raw) > _MAX_PREVIEW_BYTES or not raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        if len(raw) > _MAX_PREVIEW_BYTES or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             return None
         with PILImage.open(BytesIO(raw)) as preview:
             preview.verify()
