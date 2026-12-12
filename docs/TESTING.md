@@ -35,3 +35,5 @@ The extraction tests mock Tesseract so OCR preprocessing and dispatch behavior c
 ## Dashboard checks
 
 The dashboard helper tests validate supported upload suffixes, safe rejection of unsupported file types, file-size formatting, and strict decoding of PNG ELA data URIs. The Streamlit interface itself is launched manually with `streamlit run app.py`; it uses the same `process_document` pipeline covered by the automated integration tests.
+
+The end-to-end workflow test creates a synthetic selectable-text PDF and exercises the production pipeline, saves the successful result to a temporary SQLite database, lists and reopens the case, generates a PDF report from the reopened result, verifies the original PDF bytes are not stored in the database, and deletes the case. This checks the complete service workflow without requiring a browser session or a Tesseract installation.
