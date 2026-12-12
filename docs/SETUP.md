@@ -1,13 +1,13 @@
 # Local Setup
 
-These instructions describe the integrated VERIDOC application. The personal portfolio repository is still being populated, so the Streamlit command becomes usable once the application entry point and its supporting modules have been migrated.
+VERIDOC is a working Streamlit application with a document-analysis pipeline, local SQLite case history, and downloadable PDF reports.
 
 ## Requirements
 
-- Python 3.9 or later
+- Python 3.10 or later
 - pip
-- Tesseract OCR installed separately and available on PATH
-- A supported operating system (Windows, macOS, or Linux)
+- Tesseract OCR installed separately and available on PATH (required for scanned PDFs and raster-image OCR; selectable-text PDFs do not need OCR)
+- Windows, macOS, or Linux
 
 ## 1. Clone the repository
 
@@ -16,16 +16,16 @@ git clone https://github.com/harishreddykrishtipati-dev/AI-Document-Forensics.gi
 cd AI-Document-Forensics
 ```
 
-## 2. Create a virtual environment
+## 2. Create and activate a virtual environment
 
-### Windows (PowerShell)
+**Windows (PowerShell):**
 
 ```powershell
 py -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
-### macOS / Linux
+**macOS / Linux:**
 
 ```bash
 python3 -m venv .venv
@@ -34,48 +34,69 @@ source .venv/bin/activate
 
 ## 3. Install dependencies
 
+Install the application and test dependencies:
+
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 ## 4. Install Tesseract OCR
 
-Install the Tesseract OCR application using the instructions for your operating system. On macOS with Homebrew:
+Install the Tesseract OCR application for your operating system and make sure its executable is on PATH.
+
+On macOS with Homebrew:
 
 ```bash
 brew install tesseract
 ```
 
-On Windows, install Tesseract and add its installation directory to PATH. Confirm that the command is available:
+On Windows, install Tesseract and add its installation directory to PATH. Verify the installation:
 
 ```bash
 tesseract --version
 ```
 
-## 5. Configure optional AI access
+If Tesseract is installed in a non-standard location, set `TESSERACT_CMD` to its executable path in your local environment.
 
-The AI reasoning integration can read a key from `GEMINI_API_KEY` or `GEMMA_API_KEY`. Put the value in your local shell environment or an untracked `.env` file. Never commit real credentials.
+## 5. Configure optional AI review
 
-Example `.env`:
+Gemma-compatible review is optional. Set `GEMINI_API_KEY` in your local environment or copy `.env.example` to `.env` and add your key:
 
 ```env
-GEMINI_API_KEY=replace_with_your_local_key
+GEMINI_API_KEY=your_local_api_key
 ```
 
-## 6. Launch the application
+Never commit `.env` or expose API credentials. The local analysis workflow remains available without an AI key.
 
-When the integrated application files have been migrated, start it with:
+## 6. Run the automated tests
+
+```bash
+python -m pytest -q
+```
+
+The suite uses synthetic documents and temporary databases. GitHub Actions also runs it on Python 3.10 and 3.12.
+
+## 7. Launch VERIDOC
 
 ```bash
 streamlit run app.py
 ```
 
-Then open the local URL printed by Streamlit, typically `http://localhost:8501`.
+Open the local URL printed by Streamlit, usually `http://localhost:8501`.
+
+## Data and privacy notes
+
+- Uploaded files are written to a temporary file for processing and removed after the analysis attempt.
+- Successful analysis results are stored locally in SQLite at `data/veridoc_cases.sqlite3` by default. Override this with `VERIDOC_DB_PATH`.
+- The database can contain extracted text, metadata, findings, and ELA preview data. Treat it as sensitive and keep it out of public commits.
+- PDF reports omit the full extracted text and original upload bytes, but finding details may contain document-derived values. Protect exported reports.
+- The optional AI review sends minimized evidence summaries to the configured Google GenAI model; it does not send the uploaded document or extracted text.
 
 ## Troubleshooting
 
-- **Tesseract not found:** verify `tesseract --version` works in the same terminal used to start Python.
-- **OCR returns no text:** check image quality, page orientation, and that the Tesseract language data is installed.
-- **Missing Python module:** activate the project virtual environment and reinstall `requirements.txt`.
-- **AI integration unavailable:** verify the local API key and network access. Keep in mind that an API-backed result is optional and should not prevent review of local evidence.
+- **Tesseract not found:** check `tesseract --version` in the same terminal used to launch Streamlit.
+- **OCR returns little or no text:** check image quality, page orientation, and installed language data.
+- **Missing Python package:** activate the project virtual environment and reinstall `requirements-dev.txt`.
+- **AI review skipped:** this is expected without a valid local API key; AI review is optional.
+- **Case history unavailable:** check that the configured database directory is writable.
