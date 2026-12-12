@@ -9,7 +9,7 @@ VERIDOC is an AI-assisted document-forensics application designed to help review
 
 > **Forensic limitation:** VERIDOC is a screening and triage aid. An anomaly is not proof of tampering, and the absence of an anomaly is not proof of authenticity. Findings should be reviewed in context.
 
-## Current migrated capabilities
+## Current capabilities
 
 | Area | Available in the personal repository |
 | --- | --- |
@@ -23,7 +23,7 @@ VERIDOC is an AI-assisted document-forensics application designed to help review
 | AI review | Optional Gemma-compatible interpretation through Google GenAI; skipped cleanly without an API key |
 | Orchestration | One pipeline returns content, forensic observations, evidence, risk assessment, and optional AI review |
 
-ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The Streamlit dashboard supports interactive document upload, result review, local SQLite case history, and downloadable PDF forensic reports. Reports summarize screening results and evidence without embedding extracted document text. Original uploads are temporary; structured analysis results are stored locally. The migrated implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
+ELA is implemented as a review-only recompression analysis for raster images and embedded PDF image resources. Risk scoring is a documented heuristic, not a probability; AI review is optional and does not make authenticity verdicts. The Streamlit dashboard supports interactive document upload, result review, local SQLite case history, and downloadable PDF forensic reports. Reports summarize screening results and evidence without embedding extracted document text. Original uploads are temporary; structured analysis results are stored locally. The implementation does not calculate MD5 fingerprints. See [ELA, AI review, and risk scoring](docs/AI_AND_RISK.md) for setup, scoring weights, privacy boundaries, and interpretation limits.
 
 ## Why this project exists
 
@@ -135,7 +135,7 @@ The application entry point is `app.py`; local SQLite persistence and downloadab
 
 ## Getting started
 
-The migrated application uses Python 3.10+ and the dependencies listed in `requirements.txt`. OCR additionally requires Tesseract to be installed separately.
+The application uses Python 3.10+ and the dependencies listed in `requirements.txt`. OCR additionally requires Tesseract to be installed separately.
 
 ### 1. Clone the repository
 
@@ -218,7 +218,7 @@ The personal portfolio copy preserves the original team attribution. The origina
 - Keep API credentials, uploaded personal documents, local databases, and generated reports out of public commits unless they are intentionally sanitized and approved for publication.
 - Do not upload confidential or personally identifiable documents to third-party services without authorization.
 
-## Migration checklist
+## Project completion checklist
 
 - [x] Create the personal portfolio repository.
 - [x] Record original team roles and source repository.
