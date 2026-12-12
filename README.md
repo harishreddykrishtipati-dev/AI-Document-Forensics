@@ -5,7 +5,7 @@
   Inspect content, typography, metadata, visual signals, and file fingerprints in one forensic workflow.
 </p>
 
-VERIDOC is an AI-assisted document-forensics project designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. The personal portfolio repository is being migrated in stages into one cohesive application under `veridoc/`.
+VERIDOC is an AI-assisted document-forensics application designed to help reviewers identify **indicators that may warrant closer inspection** in digital documents such as certificates, invoices, identity documents, and official records. The repository contains the integrated `veridoc/` analysis package, Streamlit dashboard, local case history, PDF report export, automated tests, and setup documentation.
 
 > **Forensic limitation:** VERIDOC is a screening and triage aid. An anomaly is not proof of tampering, and the absence of an anomaly is not proof of authenticity. Findings should be reviewed in context.
 
@@ -78,8 +78,8 @@ flowchart TD
 ### Dashboard
 A Streamlit interface is available in `app.py`. It accepts PDF, PNG, JPG, and JPEG files, runs the existing analysis pipeline, and presents risk, evidence, ELA, extracted content, and technical details in separate views. Original uploads are removed after processing. Successful analysis results are saved to a local SQLite database and can be reopened or deleted from the sidebar. Completed analyses can be exported as PDF forensic reports with document identity, screening assessment, evidence register, embedded-image placement summaries, and (when available) up to four ELA heatmaps with recompression metrics. Reports intentionally omit extracted document text and original file bytes. See [Dashboard setup and usage](docs/DASHBOARD.md) and [PDF report details](docs/REPORTS.md).
 
-### Remaining migration areas
-The next application milestone is end-to-end verification in the target development environment and broader workflow hardening.
+### Project status
+The integrated application workflow is covered by automated tests, including document ingestion, analysis, local case persistence, reopening, PDF report generation, and case deletion. GitHub Actions validates the test suite on Python 3.10 and 3.12. A manual browser-based smoke test on the target laptop remains a deployment check because it depends on that machine's local Python environment and Tesseract installation.
 
 ## Technology stack
 
@@ -131,7 +131,7 @@ The code is organized as one cohesive application rather than separate team-memb
 └── README.md
 ```
 
-The package is being migrated in stages. The dashboard entry point is `app.py`; local SQLite persistence and downloadable PDF report generation are implemented.
+The application entry point is `app.py`; local SQLite persistence and downloadable PDF report generation are implemented.
 
 ## Getting started
 
@@ -231,7 +231,7 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Add downloadable PDF forensic report generation.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
-- [ ] Run the complete test suite in the target development environment and verify the final application entry point.
+- [x] Add automated end-to-end coverage for analysis, save, reopen, report export, and case deletion.\n- [x] Document local setup, privacy boundaries, and manual launch steps.\n- [ ] Run a manual browser-based smoke test on the target laptop (requires local execution).
 
 ---
 
