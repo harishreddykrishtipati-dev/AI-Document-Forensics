@@ -77,6 +77,10 @@ The platform distinguishes an observation from an interpretation. An unusual fon
 - Image EXIF GPS values are not collected by the current metadata module.
 - Nested Git directories and archive files are not part of the source tree.
 
-## Migration approach
+## Maintenance and validation
 
-The application is being transferred from a collaborative codebase in reviewable stages. Code is consolidated under the `veridoc/` package; original contributor names are kept in attribution documentation rather than represented in package names. Each migrated component should be checked for imports, configuration, and tests before it is described as complete.
+The repository contains the integrated application described above. Automated tests cover the analysis modules, error isolation, report generation, dashboard utility functions, and the end-to-end document-to-case-history workflow. GitHub Actions runs the suite on Python 3.10 and 3.12 for pushes and pull requests targeting `main`.
+
+The remaining deployment check is a manual browser-based smoke test on the target machine. That check verifies the local Python environment, Streamlit launch, and the machine-specific Tesseract installation; it is intentionally distinct from the automated service-level integration tests.
+
+Future extensions such as additional report formats or reusable UI components should be added as separate, tested features rather than treated as unfinished parts of the current application. Original contributor roles and source-repository attribution remain documented in the root README.
