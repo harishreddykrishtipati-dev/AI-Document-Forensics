@@ -236,3 +236,18 @@ The personal portfolio copy preserves the original team attribution. The origina
 ---
 
 *Built collaboratively as a document-forensics project; maintained here as a unified portfolio application with original team credit preserved.*
+
+## Project documentation
+
+- [Local setup](docs/SETUP.md) — install dependencies, configure OCR, and launch the dashboard.
+- [Dashboard guide](docs/DASHBOARD.md) — upload, analyze, review, and manage local cases.
+- [AI review and risk scoring](docs/AI_AND_RISK.md) — understand ELA, scoring weights, coverage, and optional Gemma review.
+- [Privacy and data lifecycle](docs/PRIVACY.md) — see what is processed, stored, exported, and sent to optional AI.
+- [Threat model](docs/THREAT_MODEL.md) — review trust boundaries and residual risks.
+- [PDF reports](docs/REPORTS.md) — report contents, limitations, and privacy notes.
+- [Testing guide](docs/TESTING.md) and [validation matrix](docs/VALIDATION_MATRIX.md) — run tests and understand automated coverage.
+- [Troubleshooting](docs/TROUBLESHOOTING.md) and [FAQ](docs/FAQ.md) — resolve common local setup and usage issues.
+- [Demo walkthrough](docs/DEMO.md) — present the workflow using synthetic documents.
+- [Architecture](docs/ARCHITECTURE.md) and [maintenance guide](docs/MAINTENANCE.md) — understand the system and maintain it safely.
+- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md), and [release checklist](docs/RELEASE_CHECKLIST.md) — contribute and prepare changes responsibly.
+
