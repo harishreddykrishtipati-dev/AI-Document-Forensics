@@ -231,7 +231,9 @@ The personal portfolio copy preserves the original team attribution. The origina
 - [x] Add downloadable PDF forensic report generation.
 - [x] Preserve original license and third-party notices.
 - [x] Exclude nested Git metadata, local databases, generated reports, and private samples.
-- [x] Add automated end-to-end coverage for analysis, save, reopen, report export, and case deletion.\n- [x] Document local setup, privacy boundaries, and manual launch steps.\n- [ ] Run a manual browser-based smoke test on the target laptop (requires local execution).
+- [x] Add automated end-to-end coverage for analysis, save, reopen, report export, and case deletion.
+- [x] Document local setup, privacy boundaries, and manual launch steps.
+- [ ] Run a manual browser-based smoke test on the target laptop (requires local execution).
 
 ---
 
