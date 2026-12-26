@@ -32,7 +32,7 @@ def test_pdf_uses_text_layer_and_ocr_only_for_scanned_pages(tmp_path, monkeypatc
     assert [page["method"] for page in result["pages"]] == ["pdf_text", "ocr"]
     assert result["pages"][0]["text"] == "Selectable text"
     assert result["pages"][1]["text"] == "Recognized scan text"
-    assert result["text"] == "Selectable text\\nRecognized scan text"
+    assert result["text"] == "Selectable text\nRecognized scan text"
     assert len(ocr_inputs) == 1
     assert ocr_inputs[0].mode == "L"
 
