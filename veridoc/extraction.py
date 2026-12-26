@@ -14,7 +14,7 @@ def _configure_tesseract() -> None:
     if configured_path and Path(configured_path).is_file():
         pytesseract.pytesseract.tesseract_cmd = configured_path
     elif os.name == "nt":
-        default_path = Path(r"C:\\Program Files\\Tesseract-OCR\\tesseract.exe")
+        default_path = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
         if default_path.is_file():
             pytesseract.pytesseract.tesseract_cmd = str(default_path)
 
@@ -56,7 +56,7 @@ def extract_pdf_text(file_path: str) -> dict:
                 if text:
                     full_text.append(text)
         return {"success": True, "method": "pdf_text_or_ocr",
-                "page_count": len(pages), "text": "\\n".join(full_text),
+                "page_count": len(pages), "text": "\n".join(full_text),
                 "pages": pages, "error": None}
     except Exception as error:
         return {"success": False, "method": "pdf_text_or_ocr",
